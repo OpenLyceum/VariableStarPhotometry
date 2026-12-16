@@ -29,12 +29,14 @@ import {
 } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import type { SceneryEvent, TColor } from "scenerystack/scenery";
 import { KeyboardListener, Node, Rectangle, RichDragListener, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButton, Checkbox, NumberPicker, Panel, TextPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
@@ -76,7 +78,20 @@ export class RegistrationScreenView extends ScreenView {
 
     const tandem = options?.tandem instanceof Tandem ? options.tandem : Tandem.OPT_OUT;
     const strings = StringManager.getInstance().getRegistrationViewStrings();
-    const a11yControls = StringManager.getInstance().getRegistrationA11yStrings().controls;
+    const a11y = StringManager.getInstance().getRegistrationA11yStrings();
+    const a11yControls = a11y.controls;
+
+    const onTopUtterance = new Utterance();
+    const onTopListener = (idx: number): void => {
+      onTopUtterance.alert = StringUtils.fillIn(a11y.responses.onTopChangedPatternStringProperty.value, {
+        number: idx,
+      });
+      this.addAccessibleContextResponse(onTopUtterance);
+    };
+    model.onTopIndexProperty.lazyLink(onTopListener);
+    this.disposeEmitter.addListener(() => {
+      model.onTopIndexProperty.unlink(onTopListener);
+    });
 
     // -----------------------------------------------------------------------
     // Work Area — three overlaid star fields
@@ -252,6 +267,7 @@ export class RegistrationScreenView extends ScreenView {
     dragHitArea.focusable = true;
     dragHitArea.tagName = "div";
     dragHitArea.accessibleName = a11yControls.workAreaStringProperty;
+    dragHitArea.accessibleHelpText = a11yControls.workAreaHelpTextStringProperty;
     dragHitArea.addInputListener(
       new RichDragListener({
         dragListenerOptions: {
@@ -484,6 +500,7 @@ export class RegistrationScreenView extends ScreenView {
       baseColor: VariableStarPhotometryColors.buttonColorProperty,
       minWidth: 170,
       accessibleName: strings.switchOnTopStringProperty,
+      accessibleHelpText: a11yControls.switchOnTopHelpTextStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
 
@@ -519,6 +536,9 @@ export class RegistrationScreenView extends ScreenView {
       {
         boxWidth: 16,
         accessibleName: strings.makeTopTransparentStringProperty,
+        accessibleHelpText: a11yControls.makeTopTransparentHelpTextStringProperty,
+        accessibleContextResponseChecked: a11y.responses.transparentEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.transparentDisabledStringProperty,
         checkboxColor: VariableStarPhotometryColors.panelTextColorProperty,
         checkboxColorBackground: VariableStarPhotometryColors.controlSurfaceColorProperty,
       },

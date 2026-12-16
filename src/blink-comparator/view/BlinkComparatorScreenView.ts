@@ -23,12 +23,14 @@ import {
 import { roundSymmetric, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import type { SceneryEvent } from "scenerystack/scenery";
 import { Circle, HBox, KeyboardListener, Line, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, HSlider, Panel, RectangularPushButton, TextPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { OBSERVATIONS } from "../../common/model/StarFieldData.js";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -88,7 +90,27 @@ export class BlinkComparatorScreenView extends ScreenView {
     const tandem = options?.tandem instanceof Tandem ? options.tandem : Tandem.OPT_OUT;
     const strings = StringManager.getInstance().getBlinkViewStrings();
     const unitStrings = StringManager.getInstance().getUnitStrings();
-    const a11yControls = StringManager.getInstance().getBlinkComparatorA11yStrings().controls;
+    const a11y = StringManager.getInstance().getBlinkComparatorA11yStrings();
+    const a11yControls = a11y.controls;
+
+    const blinkStateUtterance = new Utterance();
+    const queueUtterance = new Utterance();
+    const blinkStateListener = (isBlinking: boolean): void => {
+      blinkStateUtterance.alert = isBlinking
+        ? a11y.responses.blinkingStartedStringProperty
+        : a11y.responses.blinkingStoppedStringProperty;
+      this.addAccessibleContextResponse(blinkStateUtterance);
+    };
+    const queueLengthListener = (count: number): void => {
+      queueUtterance.alert = StringUtils.fillIn(a11y.responses.queueUpdatedPatternStringProperty.value, { count });
+      this.addAccessibleContextResponse(queueUtterance);
+    };
+    model.isBlinkingProperty.lazyLink(blinkStateListener);
+    model.blinkQueue.lengthProperty.lazyLink(queueLengthListener);
+    this.disposeEmitter.addListener(() => {
+      model.isBlinkingProperty.unlink(blinkStateListener);
+      model.blinkQueue.lengthProperty.unlink(queueLengthListener);
+    });
 
     // Localized "{{value}} days" label for a given observation index.
     const makeEpochDaysProperty = (obsIndex: number): ReadOnlyProperty<string> => {
@@ -260,6 +282,7 @@ export class BlinkComparatorScreenView extends ScreenView {
       font: LABEL_FONT,
       baseColor: VariableStarPhotometryColors.buttonAddColorProperty,
       accessibleName: strings.addToQueueStringProperty,
+      accessibleHelpText: a11yControls.addToQueueHelpTextStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       listener: () => {
         const selected = model.selectedObsIndexProperty.value;
@@ -275,6 +298,7 @@ export class BlinkComparatorScreenView extends ScreenView {
       font: LABEL_FONT,
       baseColor: VariableStarPhotometryColors.buttonNeutralColorProperty,
       accessibleName: strings.removeFromQueueStringProperty,
+      accessibleHelpText: a11yControls.removeFromQueueHelpTextStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       listener: () => {
         if (model.blinkQueue.length > 0) {
@@ -492,6 +516,7 @@ export class BlinkComparatorScreenView extends ScreenView {
       font: LABEL_FONT,
       baseColor: VariableStarPhotometryColors.buttonNeutralColorProperty,
       accessibleName: strings.blinkStringProperty,
+      accessibleHelpText: a11yControls.blinkHelpTextStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       listener: () => {
         model.isBlinkingProperty.value = !model.isBlinkingProperty.value;
@@ -517,6 +542,7 @@ export class BlinkComparatorScreenView extends ScreenView {
     const blinkSpeedSlider = new HSlider(model.blinkIntervalMsProperty, BLINK_INTERVAL_RANGE, {
       tandem: tandem.createTandem("blinkSpeedSlider"),
       accessibleName: a11yControls.blinkSpeedStringProperty,
+      accessibleHelpText: a11yControls.blinkSpeedHelpTextStringProperty,
     });
     blinkSpeedSlider.addMajorTick(BLINK_INTERVAL_RANGE.min, new Text(strings.fastStringProperty, { font: SMALL_FONT }));
     blinkSpeedSlider.addMajorTick(BLINK_INTERVAL_RANGE.max, new Text(strings.slowStringProperty, { font: SMALL_FONT }));

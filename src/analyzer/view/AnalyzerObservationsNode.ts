@@ -34,7 +34,8 @@ export class AnalyzerObservationsNode extends VBox {
     // These components share the non-disposable ScreenView lifetime.
     super({ isDisposable: false });
     const strings = StringManager.getInstance().getAnalyzerViewStrings();
-    const a11yControls = StringManager.getInstance().getAnalyzerA11yStrings().controls;
+    const a11y = StringManager.getInstance().getAnalyzerA11yStrings();
+    const a11yControls = a11y.controls;
     const showDifferenceToolProperty = new BooleanProperty(false);
     const OBS_W = VariableStarPhotometryConstants.ANALYZER.OBSERVATIONS_WIDTH;
     const OBS_H = VariableStarPhotometryConstants.ANALYZER.OBSERVATIONS_HEIGHT;
@@ -262,7 +263,10 @@ export class AnalyzerObservationsNode extends VBox {
               font: LABEL_FONT,
               fill: VariableStarPhotometryColors.textColorProperty,
             }),
-          options: { accessibleName: strings.timeStringProperty },
+          options: {
+            accessibleName: strings.timeStringProperty,
+            accessibleContextResponse: a11y.responses.modeTimeStringProperty,
+          },
         },
         {
           value: "phase",
@@ -271,7 +275,10 @@ export class AnalyzerObservationsNode extends VBox {
               font: LABEL_FONT,
               fill: VariableStarPhotometryColors.textColorProperty,
             }),
-          options: { accessibleName: strings.phaseStringProperty },
+          options: {
+            accessibleName: strings.phaseStringProperty,
+            accessibleContextResponse: a11y.responses.modePhaseStringProperty,
+          },
         },
       ],
       {
@@ -279,6 +286,7 @@ export class AnalyzerObservationsNode extends VBox {
         spacing: 16,
         radioButtonOptions: { radius: 7 },
         accessibleName: a11yControls.lightCurveModeStringProperty,
+        accessibleHelpText: a11yControls.lightCurveModeHelpTextStringProperty,
       },
     );
 
@@ -295,6 +303,7 @@ export class AnalyzerObservationsNode extends VBox {
         sliderOptions: { trackSize: new Dimension2(120, 3) },
         layoutFunction: singleRowNumberControlLayout,
         accessibleName: strings.phaseOffsetStringProperty,
+        accessibleHelpText: a11yControls.phaseOffsetHelpTextStringProperty,
       },
     );
     const differenceToolCheckbox = new Checkbox(
@@ -306,6 +315,7 @@ export class AnalyzerObservationsNode extends VBox {
       {
         boxWidth: 16,
         accessibleName: strings.showDifferenceToolStringProperty,
+        accessibleHelpText: a11yControls.showDifferenceToolHelpTextStringProperty,
         checkboxColor: VariableStarPhotometryColors.textColorProperty,
         checkboxColorBackground: VariableStarPhotometryColors.backgroundColorProperty,
       },

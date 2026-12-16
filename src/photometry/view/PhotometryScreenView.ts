@@ -17,13 +17,14 @@ import { DerivedProperty, Multilink, PatternStringProperty, type TReadOnlyProper
 import { Bounds2, Dimension2, roundSymmetric, toFixed, type Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import type { SceneryEvent } from "scenerystack/scenery";
 import { CanvasNode, Circle, HBox, Node, Rectangle, RichText, type TColor, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, NumberPicker, Panel } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { CCDField } from "../../common/model/CCDField.js";
 import { OBSERVATIONS } from "../../common/model/StarFieldData.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/VariableStarPhotometryButtonOptions.js";
@@ -169,7 +170,23 @@ export class PhotometryScreenView extends ScreenView {
     const tandem = options.tandem instanceof Tandem ? options.tandem : Tandem.OPT_OUT;
     const strings = StringManager.getInstance().getPhotometryViewStrings();
     const unitStrings = StringManager.getInstance().getUnitStrings();
-    const a11yControls = StringManager.getInstance().getPhotometryA11yStrings().controls;
+    const a11y = StringManager.getInstance().getPhotometryA11yStrings();
+    const a11yControls = a11y.controls;
+
+    const epochUtterance = new Utterance();
+    const epochListener = (index: number): void => {
+      const obs = OBSERVATIONS[index];
+      const epoch = obs ? toFixed(obs.epoch, 2) : "";
+      epochUtterance.alert = StringUtils.fillIn(a11y.responses.epochChangedPatternStringProperty.value, {
+        index: index + 1,
+        epoch,
+      });
+      this.addAccessibleContextResponse(epochUtterance);
+    };
+    model.epochIndexProperty.lazyLink(epochListener);
+    this.disposeEmitter.addListener(() => {
+      model.epochIndexProperty.unlink(epochListener);
+    });
 
     // -----------------------------------------------------------------------
     // Star field + aperture overlays
@@ -211,6 +228,7 @@ export class PhotometryScreenView extends ScreenView {
         labelVisibleProperty: model.labelAperturesProperty,
         modelViewTransform: fieldMVT,
         accessibleName: a11yControls.aperture1StringProperty,
+        accessibleHelpText: a11yControls.apertureHelpTextStringProperty,
       },
     );
     const aperture2 = new ApertureNode(
@@ -225,6 +243,7 @@ export class PhotometryScreenView extends ScreenView {
         labelVisibleProperty: model.labelAperturesProperty,
         modelViewTransform: fieldMVT,
         accessibleName: a11yControls.aperture2StringProperty,
+        accessibleHelpText: a11yControls.apertureHelpTextStringProperty,
       },
     );
 
@@ -239,6 +258,7 @@ export class PhotometryScreenView extends ScreenView {
       incrementFunction: (v) => v + 1,
       decrementFunction: (v) => v - 1,
       accessibleName: a11yControls.epochPickerStringProperty,
+      accessibleHelpText: a11yControls.epochPickerHelpTextStringProperty,
     });
 
     const epochDaysProperty = new PatternStringProperty(unitStrings.daysPatternStringProperty, {
@@ -280,19 +300,31 @@ export class PhotometryScreenView extends ScreenView {
       strings.apertureDiameterStringProperty,
       model.apertureDiameterProperty,
       APERTURE_DIAMETER_RANGE,
-      { ...numberControlOptions, accessibleName: strings.apertureDiameterStringProperty },
+      {
+        ...numberControlOptions,
+        accessibleName: strings.apertureDiameterStringProperty,
+        accessibleHelpText: a11yControls.apertureDiameterHelpTextStringProperty,
+      },
     );
     const skyInnerControl = new NumberControl(
       strings.skyInnerRadiusStringProperty,
       model.annulusInnerRadiusProperty,
       ANNULUS_INNER_RANGE,
-      { ...numberControlOptions, accessibleName: strings.skyInnerRadiusStringProperty },
+      {
+        ...numberControlOptions,
+        accessibleName: strings.skyInnerRadiusStringProperty,
+        accessibleHelpText: a11yControls.skyInnerRadiusHelpTextStringProperty,
+      },
     );
     const skyOuterControl = new NumberControl(
       strings.skyOuterRadiusStringProperty,
       model.annulusOuterRadiusProperty,
       ANNULUS_OUTER_RANGE,
-      { ...numberControlOptions, accessibleName: strings.skyOuterRadiusStringProperty },
+      {
+        ...numberControlOptions,
+        accessibleName: strings.skyOuterRadiusStringProperty,
+        accessibleHelpText: a11yControls.skyOuterRadiusHelpTextStringProperty,
+      },
     );
 
     const labelCheckbox = new Checkbox(

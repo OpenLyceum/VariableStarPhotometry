@@ -31,6 +31,7 @@ export class AnalyzerStarSelectionNode extends VBox {
     // These components share the non-disposable ScreenView lifetime.
     super({ isDisposable: false });
     const strings = StringManager.getInstance().getAnalyzerViewStrings();
+    const a11y = StringManager.getInstance().getAnalyzerA11yStrings();
     const showCrosshairProperty = new BooleanProperty(true);
     // Transform from model (CCD pixel) space to field-container view space.
     // The field is rendered at 1:1 scale so the transform is identity.
@@ -202,6 +203,8 @@ export class AnalyzerStarSelectionNode extends VBox {
       baseColor: VariableStarPhotometryColors.buttonColorProperty,
       listener: () => model.clearSelections(),
       accessibleName: strings.clearSelectionStringProperty,
+      accessibleHelpText: a11y.controls.clearSelectionHelpTextStringProperty,
+      accessibleContextResponse: a11y.responses.selectionClearedStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
     const crosshairCheckbox = new Checkbox(

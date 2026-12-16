@@ -12,6 +12,7 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { DragListener, HBox, Line, Node, Rectangle, type SceneryEvent, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { TextPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { bestPeriod } from "../../common/model/PDMCalculator.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../common/VariableStarPhotometryButtonOptions.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -26,6 +27,8 @@ export class AnalyzerPeriodSearchNode extends VBox {
     // These components share the non-disposable ScreenView lifetime.
     super({ isDisposable: false });
     const strings = StringManager.getInstance().getAnalyzerViewStrings();
+    const a11y = StringManager.getInstance().getAnalyzerA11yStrings();
+    const snapUtterance = new Utterance();
     const PDM_W = VariableStarPhotometryConstants.ANALYZER.PDM_WIDTH;
     const PDM_H = VariableStarPhotometryConstants.ANALYZER.PDM_HEIGHT;
     const pdmTransform = new ChartTransform({
@@ -207,6 +210,7 @@ export class AnalyzerPeriodSearchNode extends VBox {
         sliderOptions: { trackSize: new Dimension2(120, 3) },
         layoutFunction: singleRowNumberControlLayout,
         accessibleName: strings.trialPeriodAxisStringProperty,
+        accessibleHelpText: a11y.controls.trialPeriodHelpTextStringProperty,
       },
     );
 
@@ -253,11 +257,16 @@ export class AnalyzerPeriodSearchNode extends VBox {
       font: SMALL_FONT,
       baseColor: VariableStarPhotometryColors.buttonSnapColorProperty,
       accessibleName: strings.snapToMinStringProperty,
+      accessibleHelpText: a11y.controls.snapToMinHelpTextStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       listener: () => {
         const best = bestPeriod(model.pdmScanResultsProperty.value);
         if (best !== null) {
           model.trialPeriodProperty.value = best;
+          snapUtterance.alert = StringUtils.fillIn(a11y.responses.snappedToPeriodPatternStringProperty.value, {
+            value: toFixed(best, 4),
+          });
+          this.addAccessibleContextResponse(snapUtterance);
         }
       },
     });

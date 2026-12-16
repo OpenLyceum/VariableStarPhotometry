@@ -114,7 +114,15 @@
         "onTopPattern": "Put star field {{number}} on top",
         "xOffsetPattern": "Star field {{number}} horizontal offset",
         "yOffsetPattern": "Star field {{number}} vertical offset",
-        "workArea": "Work area"
+        "workArea": "Work area",
+        "workAreaHelpText": "Drag or use arrow keys to align the top star field; hold Shift for fine steps.",
+        "switchOnTopHelpText": "Swap which movable star field is on top, or press J.",
+        "makeTopTransparentHelpText": "Make the top star field translucent so the reference field shows through."
+      },
+      "responses": {
+        "onTopChangedPattern": "Star field {{number}} is now on top.",
+        "transparentEnabled": "Top star field is now transparent.",
+        "transparentDisabled": "Top star field is now opaque."
       }
     },
     "blinkComparator": {
@@ -131,8 +139,17 @@
         "previous": "Previous queued observation",
         "next": "Next queued observation",
         "blinkSpeed": "Blink speed",
+        "blinkSpeedHelpText": "Adjust the delay between blinked frames from fast to slow.",
+        "addToQueueHelpText": "Add the selected observation epoch to the blinking queue.",
+        "removeFromQueueHelpText": "Remove the current epoch from the blinking queue.",
+        "blinkHelpText": "Start or stop alternating between queued observations; press Space anytime.",
         "observationPattern": "Select observation at epoch {{epoch}}",
         "queuedObservationPattern": "Go to queued observation at epoch {{epoch}}"
+      },
+      "responses": {
+        "blinkingStarted": "Blinking started.",
+        "blinkingStopped": "Blinking stopped.",
+        "queueUpdatedPattern": "Blinking queue now holds {{count}} observations."
       }
     },
     "photometry": {
@@ -145,8 +162,16 @@
       "currentDetailsNoMeasurementPattern": "Observation {{epoch}} of {{total}} is displayed. No magnitude difference is available yet.",
       "controls": {
         "epochPicker": "Observation epoch",
+        "epochPickerHelpText": "Step through the CCD observation epochs in the dataset.",
         "aperture1": "Aperture 1",
-        "aperture2": "Aperture 2"
+        "aperture2": "Aperture 2",
+        "apertureHelpText": "Drag or use arrow keys to center this photometry aperture on a star.",
+        "apertureDiameterHelpText": "Set the diameter of the inner stellar flux disc in pixels.",
+        "skyInnerRadiusHelpText": "Set the inner radius of the surrounding sky-background annulus.",
+        "skyOuterRadiusHelpText": "Set the outer radius of the surrounding sky-background annulus."
+      },
+      "responses": {
+        "epochChangedPattern": "Observation {{index}}, epoch {{epoch}} days."
       }
     },
     "analyzer": {
@@ -159,7 +184,19 @@
       "currentDetailsNoDataPattern": "No light curve yet. Select a variable star and a comparison star in the star field.",
       "controls": {
         "lightCurveMode": "Light curve mode",
+        "lightCurveModeHelpText": "Switch between plotting differential magnitude against Julian date or folded phase.",
+        "trialPeriodHelpText": "Adjust the trial period in days to fold the light curve and minimize PDM dispersion.",
+        "phaseOffsetHelpText": "Shift the zero-phase reference epoch of the folded light curve.",
+        "snapToMinHelpText": "Set the trial period to the minimum-dispersion period in the current zoom range.",
+        "showDifferenceToolHelpText": "Show two movable horizontal delta bars to measure light-curve amplitude.",
+        "clearSelectionHelpText": "Clear the selected variable and comparison stars.",
         "deltaBarPattern": "Delta bar {{number}}"
+      },
+      "responses": {
+        "modeTime": "Light curve switched to time mode.",
+        "modePhase": "Light curve switched to folded phase mode.",
+        "snappedToPeriodPattern": "Trial period snapped to {{period}} days.",
+        "selectionCleared": "Star selections cleared."
       }
     }
   },

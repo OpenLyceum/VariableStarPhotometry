@@ -114,7 +114,15 @@
         "onTopPattern": "Placer le champ d'étoiles {{number}} au-dessus",
         "xOffsetPattern": "Décalage horizontal du champ d'étoiles {{number}}",
         "yOffsetPattern": "Décalage vertical du champ d'étoiles {{number}}",
-        "workArea": "Zone de travail"
+        "workArea": "Zone de travail",
+        "workAreaHelpText": "Faites glisser ou utilisez les touches fléchées pour aligner le champ du dessus ; maintenez Maj pour des pas fins.",
+        "switchOnTopHelpText": "Alterner le champ d'étoiles mobile placé au-dessus, ou appuyer sur J.",
+        "makeTopTransparentHelpText": "Rendre translucide le champ du dessus pour voir le champ de référence à travers."
+      },
+      "responses": {
+        "onTopChangedPattern": "Le champ d'étoiles {{number}} est maintenant au-dessus.",
+        "transparentEnabled": "Le champ d'étoiles du dessus est maintenant transparent.",
+        "transparentDisabled": "Le champ d'étoiles du dessus est maintenant opaque."
       }
     },
     "blinkComparator": {
@@ -131,8 +139,17 @@
         "previous": "Observation précédente de la file",
         "next": "Observation suivante de la file",
         "blinkSpeed": "Vitesse de clignotement",
+        "blinkSpeedHelpText": "Régler le délai entre les images clignotées, de rapide à lent.",
+        "addToQueueHelpText": "Ajouter l'époque d'observation sélectionnée à la file de clignotement.",
+        "removeFromQueueHelpText": "Retirer l'époque active de la file de clignotement.",
+        "blinkHelpText": "Démarrer ou arrêter l'alternance entre les observations en file ; appuyer sur Espace à tout moment.",
         "observationPattern": "Sélectionner l'observation à l'époque {{epoch}}",
         "queuedObservationPattern": "Aller à l'observation en file à l'époque {{epoch}}"
+      },
+      "responses": {
+        "blinkingStarted": "Clignotement démarré.",
+        "blinkingStopped": "Clignotement arrêté.",
+        "queueUpdatedPattern": "La file de clignotement contient maintenant {{count}} observations."
       }
     },
     "photometry": {
@@ -145,8 +162,16 @@
       "currentDetailsNoMeasurementPattern": "L'observation {{epoch}} sur {{total}} est affichée. Aucune différence de magnitude n'est encore disponible.",
       "controls": {
         "epochPicker": "Époque d'observation",
+        "epochPickerHelpText": "Parcourir les époques d'observation CCD du jeu de données.",
         "aperture1": "Ouverture 1",
-        "aperture2": "Ouverture 2"
+        "aperture2": "Ouverture 2",
+        "apertureHelpText": "Faites glisser ou utilisez les touches fléchées pour centrer cette ouverture photométrique sur une étoile.",
+        "apertureDiameterHelpText": "Régler le diamètre en pixels du disque intérieur de mesure du flux stellaire.",
+        "skyInnerRadiusHelpText": "Régler le rayon intérieur de l'anneau de fond de ciel.",
+        "skyOuterRadiusHelpText": "Régler le rayon extérieur de l'anneau de fond de ciel."
+      },
+      "responses": {
+        "epochChangedPattern": "Observation {{index}}, époque {{epoch}} jours."
       }
     },
     "analyzer": {
@@ -159,7 +184,19 @@
       "currentDetailsNoDataPattern": "Pas encore de courbe de lumière. Sélectionnez une étoile variable et une étoile de comparaison dans le champ d'étoiles.",
       "controls": {
         "lightCurveMode": "Mode de courbe de lumière",
+        "lightCurveModeHelpText": "Basculer entre la magnitude différentielle en fonction de la date julienne ou de la phase repliée.",
+        "trialPeriodHelpText": "Ajuster la période d'essai en jours pour replier la courbe de lumière et minimiser la dispersion PDM.",
+        "phaseOffsetHelpText": "Décaler l'époque de phase nulle de la courbe de lumière repliée.",
+        "snapToMinHelpText": "Régler la période d'essai sur la période de dispersion minimale dans la plage de zoom actuelle.",
+        "showDifferenceToolHelpText": "Afficher deux barres delta horizontales mobiles pour mesurer l'amplitude de la courbe de lumière.",
+        "clearSelectionHelpText": "Effacer l'étoile variable et l'étoile de comparaison sélectionnées.",
         "deltaBarPattern": "Barre delta {{number}}"
+      },
+      "responses": {
+        "modeTime": "Courbe de lumière passée en mode temps.",
+        "modePhase": "Courbe de lumière passée en mode phase repliée.",
+        "snappedToPeriodPattern": "Période d'essai alignée sur {{period}} jours.",
+        "selectionCleared": "Sélections d'étoiles effacées."
       }
     }
   },

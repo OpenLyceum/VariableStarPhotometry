@@ -114,7 +114,15 @@
         "onTopPattern": "Poner el campo estelar {{number}} encima",
         "xOffsetPattern": "Desplazamiento horizontal del campo estelar {{number}}",
         "yOffsetPattern": "Desplazamiento vertical del campo estelar {{number}}",
-        "workArea": "Área de trabajo"
+        "workArea": "Área de trabajo",
+        "workAreaHelpText": "Arrastre o use las teclas de flecha para alinear el campo estelar superior; mantenga Mayús para pasos finos.",
+        "switchOnTopHelpText": "Alternar qué campo estelar móvil está encima, o pulsar J.",
+        "makeTopTransparentHelpText": "Hacer translúcido el campo superior para ver el campo de referencia debajo."
+      },
+      "responses": {
+        "onTopChangedPattern": "El campo estelar {{number}} está ahora encima.",
+        "transparentEnabled": "El campo estelar superior es ahora transparente.",
+        "transparentDisabled": "El campo estelar superior es ahora opaco."
       }
     },
     "blinkComparator": {
@@ -131,8 +139,17 @@
         "previous": "Observación anterior de la cola",
         "next": "Observación siguiente de la cola",
         "blinkSpeed": "Velocidad de parpadeo",
+        "blinkSpeedHelpText": "Ajustar el intervalo entre cuadros parpadeados, de rápido a lento.",
+        "addToQueueHelpText": "Agregar la época de observación seleccionada a la cola de parpadeo.",
+        "removeFromQueueHelpText": "Quitar la época actual de la cola de parpadeo.",
+        "blinkHelpText": "Iniciar o detener la alternancia entre las observaciones en cola; pulse Espacio en cualquier momento.",
         "observationPattern": "Seleccionar la observación de la época {{epoch}}",
         "queuedObservationPattern": "Ir a la observación en cola de la época {{epoch}}"
+      },
+      "responses": {
+        "blinkingStarted": "Parpadeo iniciado.",
+        "blinkingStopped": "Parpadeo detenido.",
+        "queueUpdatedPattern": "La cola de parpadeo ahora tiene {{count}} observaciones."
       }
     },
     "photometry": {
@@ -145,8 +162,16 @@
       "currentDetailsNoMeasurementPattern": "Se muestra la observación {{epoch}} de {{total}}. Todavía no hay diferencia de magnitud disponible.",
       "controls": {
         "epochPicker": "Época de observación",
+        "epochPickerHelpText": "Recorrer las épocas de observación CCD del conjunto de datos.",
         "aperture1": "Apertura 1",
-        "aperture2": "Apertura 2"
+        "aperture2": "Apertura 2",
+        "apertureHelpText": "Arrastre o use las teclas de flecha para centrar esta apertura fotométrica sobre una estrella.",
+        "apertureDiameterHelpText": "Ajustar el diámetro en píxeles del disco interior de flujo estelar.",
+        "skyInnerRadiusHelpText": "Ajustar el radio interior del anillo de fondo de cielo.",
+        "skyOuterRadiusHelpText": "Ajustar el radio exterior del anillo de fondo de cielo."
+      },
+      "responses": {
+        "epochChangedPattern": "Observación {{index}}, época {{epoch}} días."
       }
     },
     "analyzer": {
@@ -159,7 +184,19 @@
       "currentDetailsNoDataPattern": "Todavía no hay curva de luz. Selecciona una estrella variable y una de comparación en el campo estelar.",
       "controls": {
         "lightCurveMode": "Modo de curva de luz",
+        "lightCurveModeHelpText": "Alternar entre graficar la magnitud diferencial frente a la fecha juliana o frente a la fase plegada.",
+        "trialPeriodHelpText": "Ajustar el período de prueba en días para plegar la curva de luz y minimizar la dispersión PDM.",
+        "phaseOffsetHelpText": "Desplazar la época de fase cero de la curva de luz plegada.",
+        "snapToMinHelpText": "Fijar el período de prueba en el período de mínima dispersión dentro del rango de zoom actual.",
+        "showDifferenceToolHelpText": "Mostrar dos barras delta horizontales móviles para medir la amplitud de la curva de luz.",
+        "clearSelectionHelpText": "Borrar las estrellas variable y de comparación seleccionadas.",
         "deltaBarPattern": "Barra delta {{number}}"
+      },
+      "responses": {
+        "modeTime": "Curva de luz cambiada al modo de tiempo.",
+        "modePhase": "Curva de luz cambiada al modo de fase plegada.",
+        "snappedToPeriodPattern": "Período de prueba ajustado a {{period}} días.",
+        "selectionCleared": "Selecciones de estrellas borradas."
       }
     }
   },
