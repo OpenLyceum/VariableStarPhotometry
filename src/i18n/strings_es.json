@@ -6,48 +6,8 @@
     "photometry": "Fotometría",
     "analyzer": "Analizador"
   },
-  "controls": {
-    "reset": "Reiniciar todo",
-    "play": "Reproducir",
-    "pause": "Pausa",
-    "nextFrame": "Siguiente cuadro",
-    "previousFrame": "Cuadro anterior",
-    "blinkSpeed": "Velocidad de parpadeo",
-    "epoch": "Época",
-    "apertureDiameter": "Diámetro de apertura",
-    "annulusInner": "Radio interior del anillo",
-    "annulusOuter": "Radio exterior del anillo",
-    "showApertures": "Mostrar aperturas",
-    "showGrid": "Mostrar cuadrícula",
-    "period": "Período",
-    "phaseWrap": "Envolver fase",
-    "phaseFold": "Plegar fase"
-  },
-  "labels": {
-    "magnitude": "Magnitud",
-    "instrumentalMagnitude": "Magnitud instrumental",
-    "julianDate": "Fecha juliana",
-    "phase": "Fase",
-    "epoch": "Época",
-    "star": "Estrella",
-    "variableStar": "Estrella variable",
-    "comparisonStar": "Estrella de comparación",
-    "checkStar": "Estrella de verificación",
-    "flux": "Flujo (cuentas)",
-    "background": "Fondo (cuentas/píxel)",
-    "lightCurve": "Curva de luz",
-    "phaseFoldedLightCurve": "Curva de luz plegada en fase"
-  },
-  "starTypes": {
-    "constantStar": "Estrella constante",
-    "pulsatingStar": "Estrella pulsante",
-    "eclipsingBinary": "Binaria eclipsante"
-  },
   "units": {
-    "days": "días",
-    "hours": "hr",
     "magnitudes": "mag",
-    "pixels": "px",
     "counts": "cuentas",
     "daysPattern": "{{value}} días",
     "magPattern": "{{value}} mag"
@@ -140,13 +100,6 @@
       "moveDeltaBarSlower": "Mover la barra delta más despacio",
       "moveDeltaBarSlowerDescription": "Mantenga también Mayús para mover la barra delta más despacio."
     }
-  },
-  "messages": {
-    "confirmReset": "¿Está seguro de que desea reiniciar todo?",
-    "confirmResetTitle": "Confirmar reinicio",
-    "selectStar": "Haga clic en una estrella para seleccionarla.",
-    "noMeasurements": "Sin mediciones aún. Tome lecturas fotométricas primero.",
-    "insufficientData": "Datos insuficientes para determinar el período. Agregue más observaciones."
   },
   "a11y": {
     "registration": {

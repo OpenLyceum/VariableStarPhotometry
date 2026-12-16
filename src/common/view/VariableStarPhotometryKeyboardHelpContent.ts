@@ -16,7 +16,6 @@ import {
   MoveDraggableItemsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
   TextKeyNode,
-  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -48,10 +47,11 @@ const createDifferenceToolSection = (): KeyboardHelpSection => {
 const createLeftSections = (screen: VariableStarPhotometryKeyboardHelpScreen) => {
   switch (screen) {
     case "registration":
-    case "photometry":
       return [new MoveDraggableItemsKeyboardHelpSection()];
+    case "photometry":
+      return [new MoveDraggableItemsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()];
     case "blink":
-      return [new TimeControlsKeyboardHelpSection()];
+      return [new SliderControlsKeyboardHelpSection()];
     case "analyzer":
       return [new SliderControlsKeyboardHelpSection(), createDifferenceToolSection()];
   }
@@ -59,8 +59,6 @@ const createLeftSections = (screen: VariableStarPhotometryKeyboardHelpScreen) =>
 
 const createRightSections = (screen: VariableStarPhotometryKeyboardHelpScreen) => {
   switch (screen) {
-    case "photometry":
-      return [new SliderControlsKeyboardHelpSection()];
     case "registration": {
       const registrationStrings = StringManager.getInstance().getRegistrationViewStrings();
       const registrationActionsSection = new KeyboardHelpSection(registrationStrings.starfieldControlsStringProperty, [
@@ -68,11 +66,12 @@ const createRightSections = (screen: VariableStarPhotometryKeyboardHelpScreen) =
           labelInnerContent: registrationStrings.switchOnTopStringProperty,
         }),
       ]);
-      return [registrationActionsSection, new BasicActionsKeyboardHelpSection()];
+      return [registrationActionsSection, new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })];
     }
+    case "photometry":
     case "blink":
     case "analyzer":
-      return [new BasicActionsKeyboardHelpSection()];
+      return [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })];
   }
 };
 

@@ -6,48 +6,8 @@
     "photometry": "Photométrie",
     "analyzer": "Analyseur"
   },
-  "controls": {
-    "reset": "Tout réinitialiser",
-    "play": "Lire",
-    "pause": "Pause",
-    "nextFrame": "Image suivante",
-    "previousFrame": "Image précédente",
-    "blinkSpeed": "Vitesse de clignotement",
-    "epoch": "Époque",
-    "apertureDiameter": "Diamètre d'ouverture",
-    "annulusInner": "Rayon intérieur de l'anneau",
-    "annulusOuter": "Rayon extérieur de l'anneau",
-    "showApertures": "Afficher les ouvertures",
-    "showGrid": "Afficher la grille",
-    "period": "Période",
-    "phaseWrap": "Enroulement de phase",
-    "phaseFold": "Repliement de phase"
-  },
-  "labels": {
-    "magnitude": "Magnitude",
-    "instrumentalMagnitude": "Magnitude instrumentale",
-    "julianDate": "Date julienne",
-    "phase": "Phase",
-    "epoch": "Époque",
-    "star": "Étoile",
-    "variableStar": "Étoile variable",
-    "comparisonStar": "Étoile de comparaison",
-    "checkStar": "Étoile de contrôle",
-    "flux": "Flux (comptes)",
-    "background": "Fond (comptes/pixel)",
-    "lightCurve": "Courbe de lumière",
-    "phaseFoldedLightCurve": "Courbe de lumière repliée en phase"
-  },
-  "starTypes": {
-    "constantStar": "Étoile constante",
-    "pulsatingStar": "Étoile pulsante",
-    "eclipsingBinary": "Binaire à éclipses"
-  },
   "units": {
-    "days": "jours",
-    "hours": "h",
     "magnitudes": "mag",
-    "pixels": "px",
     "counts": "comptes",
     "daysPattern": "{{value}} jours",
     "magPattern": "{{value}} mag"
@@ -140,13 +100,6 @@
       "moveDeltaBarSlower": "Déplacer la barre delta plus lentement",
       "moveDeltaBarSlowerDescription": "Maintenez aussi Maj pour déplacer la barre delta plus lentement."
     }
-  },
-  "messages": {
-    "confirmReset": "Voulez-vous vraiment tout réinitialiser ?",
-    "confirmResetTitle": "Confirmer la réinitialisation",
-    "selectStar": "Cliquez sur une étoile pour la sélectionner.",
-    "noMeasurements": "Aucune mesure pour l'instant. Prenez d'abord des lectures photométriques.",
-    "insufficientData": "Données insuffisantes pour déterminer la période. Ajoutez plus d'observations."
   },
   "a11y": {
     "registration": {

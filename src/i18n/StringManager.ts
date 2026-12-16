@@ -48,24 +48,8 @@ export class StringManager {
     };
   }
 
-  public getControlStrings(): typeof stringProperties.controls {
-    return stringProperties.controls;
-  }
-
-  public getLabelStrings(): typeof stringProperties.labels {
-    return stringProperties.labels;
-  }
-
-  public getStarTypeStrings(): typeof stringProperties.starTypes {
-    return stringProperties.starTypes;
-  }
-
   public getUnitStrings(): typeof stringProperties.units {
     return stringProperties.units;
-  }
-
-  public getMessageStrings(): typeof stringProperties.messages {
-    return stringProperties.messages;
   }
 
   public getA11yStrings(): typeof stringProperties.a11y {

@@ -6,48 +6,8 @@
     "photometry": "Photometry",
     "analyzer": "Analyzer"
   },
-  "controls": {
-    "reset": "Reset All",
-    "play": "Play",
-    "pause": "Pause",
-    "nextFrame": "Next Frame",
-    "previousFrame": "Previous Frame",
-    "blinkSpeed": "Blink Speed",
-    "epoch": "Epoch",
-    "apertureDiameter": "Aperture Diameter",
-    "annulusInner": "Annulus Inner Radius",
-    "annulusOuter": "Annulus Outer Radius",
-    "showApertures": "Show Apertures",
-    "showGrid": "Show Grid",
-    "period": "Period",
-    "phaseWrap": "Phase Wrap",
-    "phaseFold": "Phase Fold"
-  },
-  "labels": {
-    "magnitude": "Magnitude",
-    "instrumentalMagnitude": "Instrumental Magnitude",
-    "julianDate": "Julian Date",
-    "phase": "Phase",
-    "epoch": "Epoch",
-    "star": "Star",
-    "variableStar": "Variable Star",
-    "comparisonStar": "Comparison Star",
-    "checkStar": "Check Star",
-    "flux": "Flux (counts)",
-    "background": "Background (counts/pixel)",
-    "lightCurve": "Light Curve",
-    "phaseFoldedLightCurve": "Phase-Folded Light Curve"
-  },
-  "starTypes": {
-    "constantStar": "Constant Star",
-    "pulsatingStar": "Pulsating Star",
-    "eclipsingBinary": "Eclipsing Binary"
-  },
   "units": {
-    "days": "days",
-    "hours": "hr",
     "magnitudes": "mag",
-    "pixels": "px",
     "counts": "counts",
     "daysPattern": "{{value}} days",
     "magPattern": "{{value}} mag"
@@ -140,13 +100,6 @@
       "moveDeltaBarSlower": "Move delta bar more slowly",
       "moveDeltaBarSlowerDescription": "Hold Shift as well to move the delta bar more slowly."
     }
-  },
-  "messages": {
-    "confirmReset": "Are you sure you'd like to reset everything?",
-    "confirmResetTitle": "Confirm Reset",
-    "selectStar": "Click a star to select it.",
-    "noMeasurements": "No measurements yet. Take photometry readings first.",
-    "insufficientData": "Insufficient data to determine period. Add more observations."
   },
   "a11y": {
     "registration": {
