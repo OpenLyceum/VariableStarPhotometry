@@ -85,10 +85,14 @@ Slider-backed aperture geometry; `epochIndexProperty`; two `Vector2Property` cen
 - `AnalyzerObservationsNode` owns the light-curve scatter plot, adaptive axes,
   period guides, and time/phase/offset controls.
 - `AnalyzerDifferenceToolNode` owns the magnitude-difference overlay and its
-  pointer/keyboard bar dragging; the observations component refreshes it after
-  axis changes.
+  pointer/keyboard bar dragging (`RichDragListener` constrained to `"upDown"`,
+  with `Shift` for slower steps — documented in `VariableStarPhotometryKeyboardHelpContent`
+  via a dedicated Difference Tool section); the observations component refreshes
+  it after axis changes.
 - `AnalyzerPeriodSearchNode` owns the PDM curve, period marker, pointer selection,
-  rubber-band zoom, best-period readout, and zoom controls.
+  rubber-band zoom, best-period readout, and zoom controls. Plot dragging is
+  pointer-only because keyboard period selection and zoom are owned by the
+  period `NumberPicker` and zoom controls.
 
 An `HBox` aligns the field and observations at the top; a `VBox` places PDM below
 both and relayouts when strings or readouts resize. The best-period readout groups
@@ -108,9 +112,14 @@ crosshair/difference-tool toggles in their owning components.
 Screen-lifetime architecture. The analyzer components use `isDisposable: false`,
 matching their owning `ScreenView`; model/preference subscriptions and view-only
 Properties remain alive for that screen. Dynamically replaced period-guide lines
-are still disposed when removed.
+are still disposed when removed. In `BlinkComparatorScreenView`,
+`rebuildObservationList` and `rebuildQueueList` tear down replaced rows with
+`disposeSubtree()` (not bare `dispose()`) so child `Text` nodes release their
+links to sim-lifetime string Properties.
 
 ## Testing
+
+Requires Node ≥ 26 (`engines.node: ">=26"`).
 
 ```
 npm test
@@ -120,9 +129,21 @@ npm test
 |---|---|
 | `AperturePhotometry.test.ts` | Net flux, differential magnitude |
 | `PDMCalculator.test.ts` | NAAP θ scan, best period |
-| `memory-leak.test.ts` | Dispose regression |
+| `PhotometryModel.test.ts` | Aperture geometry, epoch selection, reset |
+| `RegistrationModel.test.ts` | Fixed epochs, offsets, nudging, preference sync |
+| `chartRescale.test.ts` | Adaptive Analyzer chart axis rescaling |
+| `memory-leak.test.ts` | Dispose regression, including `BlinkComparatorScreenView` row rebuilds |
 
-Not tested: view nodes, full screen integration, CCDField render parity with Flash.
+Additional suites:
+
+- `npm run test:soak` — headless (`tests/soak/headless.soak.ts` via `vitest.soak.config.ts`) and
+  browser (`tests/soak/browser.spec.ts`) leak soaks
+- `npm run test:fuzz` (`test:fuzz:quick` / `test:fuzz:long`) — Playwright fuzz smoke
+  (`tests/fuzz/fuzz.spec.ts`)
+- `npm run test:architecture` — `tests/architecture.node-test.ts` and
+  `tests/biome-plugins.node-test.ts`
+
+Not tested: full screen integration, CCDField render parity with Flash.
 
 ## Multi-screen
 
