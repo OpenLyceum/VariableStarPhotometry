@@ -13,6 +13,7 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Property } from "scenerystack/axon";
 import type { Bounds2, Vector2, Vector2Property } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { NodeOptions, TColor } from "scenerystack/scenery";
@@ -103,6 +104,7 @@ export class ApertureNode extends Node {
     });
     skyOuterRadiusProperty.link((r) => {
       skyOuterRing.radius = r;
+      this.focusHighlight = Shape.circle(0, 0, r + 4);
       // Park the label just outside the outermost ring.
       label.centerX = 0;
       label.bottom = -r - 2;
