@@ -102,10 +102,12 @@ Each section defines its own `pdomOrder`, including both difference-tool bars;
 Reset All remains last. Reset All resets scientific state in the model and the
 crosshair/difference-tool toggles in their owning components.
 
-## Common components
+## Shared UI wiring
 
-- `VariableStarPhotometryPreferencesModel`, `VariableStarPhotometryPreferencesNode`.
-- `ApertureNode` — radii bound via `.link()` on `NumberProperty` from model sliders.
+- `VariableStarPhotometryPreferencesModel` and `VariableStarPhotometryPreferencesNode` own the
+  sim-wide grid and image-inversion preferences; the four NAAP screens share `src/common/` utilities
+  without a shared root state model.
+- `ApertureNode` binds disc and sky-annulus radii directly to model `NumberProperty` sliders.
 
 ## Disposal
 
@@ -119,32 +121,17 @@ links to sim-lifetime string Properties.
 
 ## Testing
 
-Requires Node ≥ 26 (`engines.node: ">=26"`).
-
-```
-npm test
-```
+Unit suites (`npm test`):
 
 | File | Covers |
 |---|---|
-| `AperturePhotometry.test.ts` | Net flux, differential magnitude |
-| `PDMCalculator.test.ts` | NAAP θ scan, best period |
-| `PhotometryModel.test.ts` | Aperture geometry, epoch selection, reset |
-| `RegistrationModel.test.ts` | Fixed epochs, offsets, nudging, preference sync |
-| `chartRescale.test.ts` | Adaptive Analyzer chart axis rescaling |
-| `memory-leak.test.ts` | Dispose regression, including `BlinkComparatorScreenView` row rebuilds |
+| `tests/AperturePhotometry.test.ts` | Net flux and differential magnitude |
+| `tests/PDMCalculator.test.ts` | NAAP interleaved `θ` scan (`5 × 2` bins) and best period |
+| `tests/PhotometryModel.test.ts` | Aperture geometry, epoch selection and reset |
+| `tests/RegistrationModel.test.ts` | Fixed epochs, pointing-error offsets, nudging and preference sync |
+| `tests/chartRescale.test.ts` | Adaptive Analyzer chart axis rescaling |
+| `tests/memory-leak.test.ts` | Dispose regression, including `BlinkComparatorScreenView` row rebuilds |
 
-Additional suites:
+## Known gaps
 
-- `npm run test:soak` — headless (`tests/soak/headless.soak.ts` via `vitest.soak.config.ts`) and
-  browser (`tests/soak/browser.spec.ts`) leak soaks
-- `npm run test:fuzz` (`test:fuzz:quick` / `test:fuzz:long`) — Playwright fuzz smoke
-  (`tests/fuzz/fuzz.spec.ts`)
-- `npm run test:architecture` — `tests/architecture.node-test.ts` and
-  `tests/biome-plugins.node-test.ts`
-
-Not tested: full screen integration, CCDField render parity with Flash.
-
-## Multi-screen
-
-Four NAAP labs as separate simulators sharing `src/common/` only. No shared root model.
+- Full screen integration tests and pixel-by-pixel `CCDField` render parity checks against Flash.
