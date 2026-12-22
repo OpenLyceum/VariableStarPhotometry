@@ -264,7 +264,7 @@ export class AnalyzerPeriodSearchNode extends VBox {
         if (best !== null) {
           model.trialPeriodProperty.value = best;
           snapUtterance.alert = StringUtils.fillIn(a11y.responses.snappedToPeriodPatternStringProperty.value, {
-            value: toFixed(best, 4),
+            period: toFixed(best, 4),
           });
           this.addAccessibleContextResponse(snapUtterance);
         }
