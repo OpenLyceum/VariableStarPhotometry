@@ -111,6 +111,7 @@
       "currentDetailsPattern": "Star field {{number}} is on top, offset {{x}} pixels horizontally and {{y}} pixels vertically.",
       "controls": {
         "shownPattern": "Show star field {{number}}",
+        "onTopGroup": "Star field on top",
         "onTopPattern": "Put star field {{number}} on top",
         "xOffsetPattern": "Star field {{number}} horizontal offset",
         "yOffsetPattern": "Star field {{number}} vertical offset",

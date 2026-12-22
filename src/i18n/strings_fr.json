@@ -111,6 +111,7 @@
       "currentDetailsPattern": "Le champ d'étoiles {{number}} est au-dessus, décalé de {{x}} pixels horizontalement et de {{y}} pixels verticalement.",
       "controls": {
         "shownPattern": "Afficher le champ d'étoiles {{number}}",
+        "onTopGroup": "Champ d'étoiles au-dessus",
         "onTopPattern": "Placer le champ d'étoiles {{number}} au-dessus",
         "xOffsetPattern": "Décalage horizontal du champ d'étoiles {{number}}",
         "yOffsetPattern": "Décalage vertical du champ d'étoiles {{number}}",

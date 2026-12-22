@@ -111,6 +111,7 @@
       "currentDetailsPattern": "El campo estelar {{number}} está encima, desplazado {{x}} píxeles en horizontal y {{y}} píxeles en vertical.",
       "controls": {
         "shownPattern": "Mostrar el campo estelar {{number}}",
+        "onTopGroup": "Campo estelar superior",
         "onTopPattern": "Poner el campo estelar {{number}} encima",
         "xOffsetPattern": "Desplazamiento horizontal del campo estelar {{number}}",
         "yOffsetPattern": "Desplazamiento vertical del campo estelar {{number}}",

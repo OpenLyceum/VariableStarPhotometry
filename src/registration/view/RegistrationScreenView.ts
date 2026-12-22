@@ -34,7 +34,7 @@ import type { SceneryEvent, TColor } from "scenerystack/scenery";
 import { KeyboardListener, Node, Rectangle, RichDragListener, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { AquaRadioButton, Checkbox, NumberPicker, Panel, TextPushButton } from "scenerystack/sun";
+import { AquaRadioButtonGroup, Checkbox, NumberPicker, Panel, TextPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
 import { Utterance } from "scenerystack/utterance-queue";
 import {
@@ -354,7 +354,6 @@ export class RegistrationScreenView extends ScreenView {
       number: number,
       label: TReadOnlyProperty<string>,
       shownProp: BooleanProperty | null,
-      onTopValue: number | null,
       xProp: NumberProperty | null,
       yProp: NumberProperty | null,
       fill: TColor,
@@ -379,17 +378,6 @@ export class RegistrationScreenView extends ScreenView {
             shownColumnX,
           )
         : makePlaceholder(strings.fixedStringProperty, shownColumnX);
-
-      const onTopButton =
-        onTopValue !== null
-          ? makeTableControlNode(
-              new AquaRadioButton<number>(model.onTopIndexProperty, onTopValue, new Text("", { font: LABEL_FONT }), {
-                radius: 7,
-                accessibleName: controlName(a11yControls.onTopPatternStringProperty),
-              }),
-              onTopColumnX,
-            )
-          : makePlaceholder(strings.noneStringProperty, onTopColumnX);
 
       const xPicker =
         xProp !== null
@@ -424,7 +412,8 @@ export class RegistrationScreenView extends ScreenView {
           new Rectangle(0, 0, CONTROL_TABLE_W, CONTROL_ROW_H, { fill }),
           labelNode,
           shownBox,
-          onTopButton,
+          // The movable rows' on-top buttons are one radio group, laid over the finished rows.
+          ...(shownProp ? [] : [makePlaceholder(strings.noneStringProperty, onTopColumnX)]),
           xPicker,
           yPicker,
         ],
@@ -440,14 +429,12 @@ export class RegistrationScreenView extends ScreenView {
       null,
       null,
       null,
-      null,
       VariableStarPhotometryColors.tableRowFillProperty,
     );
     const row2 = makeStarfieldRow(
       2,
       starfieldLabel(2),
       model.shown2Property,
-      2,
       model.xOffset2Property,
       model.yOffset2Property,
       VariableStarPhotometryColors.tableRowAltFillProperty,
@@ -456,7 +443,6 @@ export class RegistrationScreenView extends ScreenView {
       3,
       starfieldLabel(3),
       model.shown3Property,
-      3,
       model.xOffset3Property,
       model.yOffset3Property,
       VariableStarPhotometryColors.tableRowFillProperty,
@@ -465,6 +451,27 @@ export class RegistrationScreenView extends ScreenView {
     row1.top = CONTROL_HEADER_H;
     row2.top = row1.bottom;
     row3.top = row2.bottom;
+
+    // One group spanning rows 2 and 3, so assistive technology and the arrow keys treat the
+    // two buttons as a single choice.
+    const onTopRadioGroup = new AquaRadioButtonGroup<number>(
+      model.onTopIndexProperty,
+      [2, 3].map((number) => ({
+        value: number,
+        createNode: () => new Text("", { font: LABEL_FONT }),
+        options: {
+          accessibleName: new PatternStringProperty(a11yControls.onTopPatternStringProperty, { number }),
+        },
+      })),
+      {
+        radioButtonOptions: { radius: 7 },
+        accessibleName: a11yControls.onTopGroupStringProperty,
+      },
+    );
+    // Put one button in the middle of each row.
+    onTopRadioGroup.spacing = CONTROL_ROW_H - onTopRadioGroup.getButton(2).height;
+    onTopRadioGroup.centerX = onTopColumnX;
+    onTopRadioGroup.centerY = row2.bottom;
 
     const tableFrame = new Rectangle(0, 0, CONTROL_TABLE_W, CONTROL_HEADER_H + 3 * CONTROL_ROW_H, {
       fill: null,
@@ -482,6 +489,7 @@ export class RegistrationScreenView extends ScreenView {
         createDivider(170),
         createDivider(232),
         tableFrame,
+        onTopRadioGroup,
       ],
     });
 
