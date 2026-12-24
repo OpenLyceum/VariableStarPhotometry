@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { PhotometryModel } from "../src/photometry/model/PhotometryModel.js";
+import { APERTURE_DIAMETER_RANGE, PhotometryModel } from "../src/photometry/model/PhotometryModel.js";
 
 describe("Photometry aperture geometry", () => {
+  it("measures a finite magnitude at every aperture diameter", () => {
+    const model = new PhotometryModel();
+    const reference = model.magnitudeDifferenceProperty.value as number;
+    for (let diameter = APERTURE_DIAMETER_RANGE.min; diameter <= APERTURE_DIAMETER_RANGE.max; diameter++) {
+      model.reset();
+      model.apertureDiameterProperty.value = diameter;
+      const difference = model.magnitudeDifferenceProperty.value;
+      expect(difference, `diameter ${diameter}`).not.toBeNull();
+      expect(Math.abs((difference as number) - reference), `diameter ${diameter}`).toBeLessThan(0.15);
+    }
+  });
+
   it("moves the sky annulus outside an enlarged aperture", () => {
     const model = new PhotometryModel();
     model.apertureDiameterProperty.value = 30;

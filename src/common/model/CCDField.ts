@@ -379,8 +379,10 @@ export class CCDField {
     let totalCounts = 0;
     let totalPixels = 0;
 
-    for (let j = -rOuter; j <= rOuter; j++) {
-      for (let k = -rOuter; k <= rOuter; k++) {
+    // Visit whole pixels only: an odd aperture diameter gives a half-integer radius.
+    const reach = Math.floor(rOuter);
+    for (let j = -reach; j <= reach; j++) {
+      for (let k = -reach; k <= reach; k++) {
         const d2 = j * j + k * k;
         if (d2 < r2Inner || d2 > r2Outer) {
           continue;

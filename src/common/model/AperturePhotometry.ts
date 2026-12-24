@@ -57,10 +57,10 @@ export function measureAperture(
 
 /**
  * Differential instrumental magnitude m₁ − m₂ = −2.5·log₁₀(f₁/f₂).
- * Returns null when either flux is non-positive (cannot take the logarithm).
+ * Returns null when either flux is non-positive or not finite (no logarithm).
  */
 export function differentialMagnitude(f1: number, f2: number): number | null {
-  if (f1 <= 0 || f2 <= 0) {
+  if (!(Number.isFinite(f1) && Number.isFinite(f2)) || f1 <= 0 || f2 <= 0) {
     return null;
   }
   return -2.5 * Math.log10(f1 / f2);
