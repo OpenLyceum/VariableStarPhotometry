@@ -28,7 +28,7 @@
       "appearanceOptions": "Opciones de apariencia",
       "makeTopTransparent": "hacer transparente el campo superior",
       "invertColors": "invertir colores",
-      "tip": "Consejo: seleccione el campo estelar 2 o 3, luego arrastre la imagen para una alineación gruesa y use las teclas de flecha para el ajuste fino."
+      "tip": "Consejo: seleccione el campo estelar 2 o 3, luego arrastre la imagen o use las teclas de flecha para una alineación gruesa. Mantenga Mayús con las teclas de flecha para mover un píxel a la vez."
     },
     "blink": {
       "title": "Comparador parpadeante",
@@ -41,6 +41,7 @@
       "observationsList": "lista de observaciones:",
       "blinkingQueue": "cola de parpadeo:",
       "blink": "parpadear",
+      "toggleBlinking": "Iniciar o detener el parpadeo",
       "fast": "rápido",
       "slow": "lento",
       "rate": "ritmo:",
@@ -95,6 +96,11 @@
       "showDifferenceTool": "mostrar herramienta de diferencia",
       "bestPeriodPattern": "mejor: {{value}} d",
       "differenceToolControls": "Herramienta de diferencia",
+      "starSelectionControls": "Selección de estrellas",
+      "moveCursor": "Mover el cursor del campo",
+      "moveCursorSlower": "Mover un píxel a la vez",
+      "jumpToStar": "Ir a la estrella siguiente o anterior",
+      "selectStar": "Seleccionar la estrella bajo el cursor",
       "moveDeltaBar": "Mover la barra delta arriba o abajo",
       "moveDeltaBarDescription": "Con una barra delta enfocada, mantenga las flechas arriba o abajo, o W o S, para moverla.",
       "moveDeltaBarSlower": "Mover la barra delta más despacio",
@@ -104,9 +110,9 @@
   "a11y": {
     "registration": {
       "screenSummary": {
-        "playArea": "El área de juego muestra una imagen CCD de referencia de un campo estelar junto con una segunda imagen tomada en una época diferente.",
-        "controlArea": "Los controles permiten desplazar y rotar la segunda imagen para alinearla con la referencia.",
-        "interactionHint": "Arrastre la imagen de comparación para alinear los patrones de estrellas."
+        "playArea": "El área de juego muestra tres imágenes CCD superpuestas del mismo campo estelar, tomadas en épocas diferentes. El campo estelar 1 es la referencia fija. Los campos 2 y 3 están desplazados respecto a él por pequeños errores de apuntado, y el campo 3 está oculto al principio.",
+        "controlArea": "Para los campos estelares 2 y 3 puede elegir si el campo se muestra, cuál está encima y sus desplazamientos horizontal y vertical. También puede hacer transparente el campo superior e invertir los colores. Un botón Reiniciar todo restablece el estado inicial.",
+        "interactionHint": "Mueva el campo estelar superior con las teclas de flecha en el área de trabajo, arrastrándolo o con los controles de desplazamiento, hasta que sus estrellas coincidan con las del campo 1."
       },
       "currentDetailsPattern": "El campo estelar {{number}} está encima, desplazado {{x}} píxeles en horizontal y {{y}} píxeles en vertical.",
       "controls": {
@@ -116,8 +122,8 @@
         "xOffsetPattern": "Desplazamiento horizontal del campo estelar {{number}}",
         "yOffsetPattern": "Desplazamiento vertical del campo estelar {{number}}",
         "workArea": "Área de trabajo",
-        "workAreaHelpText": "Arrastre o use las teclas de flecha para alinear el campo estelar superior; mantenga Mayús para pasos finos.",
-        "switchOnTopHelpText": "Alternar qué campo estelar móvil está encima, o pulsar J.",
+        "workAreaHelpText": "Arrastre o use las teclas de flecha para alinear el campo estelar superior; mantenga Mayús para mover un píxel a la vez.",
+        "switchOnTopHelpText": "Alternar qué campo estelar móvil está encima y mostrarlo, o pulsar J.",
         "makeTopTransparentHelpText": "Hacer translúcido el campo superior para ver el campo de referencia debajo."
       },
       "responses": {
@@ -128,9 +134,9 @@
     },
     "blinkComparator": {
       "screenSummary": {
-        "playArea": "El área de juego alterna entre dos imágenes CCD registradas del mismo campo estelar.",
-        "controlArea": "Ajuste la velocidad de parpadeo y seleccione el par de imágenes a comparar.",
-        "interactionHint": "Observe las estrellas que cambian de brillo entre cuadros."
+        "playArea": "El área de juego muestra una imagen CCD del campo estelar a la vez. Durante el parpadeo recorre las observaciones de la cola, de modo que las estrellas variables parecen titilar.",
+        "controlArea": "Seleccione una observación en la lista desplazable y agréguela a la cola de parpadeo, o quite la actual. Inicie o detenga el parpadeo, recorra la cola a mano, cambie la velocidad y muestre u oculte las miras.",
+        "interactionHint": "Ponga en cola observaciones de épocas diferentes y busque las estrellas que cambian de brillo entre imágenes."
       },
       "currentDetailsBlinkingPattern": "La cola de parpadeo contiene {{count}} observaciones y está parpadeando.",
       "currentDetailsPausedPattern": "La cola de parpadeo contiene {{count}} observaciones y no está parpadeando.",
@@ -143,7 +149,7 @@
         "blinkSpeedHelpText": "Ajustar el intervalo entre cuadros parpadeados, de rápido a lento.",
         "addToQueueHelpText": "Agregar la época de observación seleccionada a la cola de parpadeo.",
         "removeFromQueueHelpText": "Quitar la época actual de la cola de parpadeo.",
-        "blinkHelpText": "Iniciar o detener la alternancia entre las observaciones en cola; pulse Espacio en cualquier momento.",
+        "blinkHelpText": "Iniciar o detener la alternancia entre las observaciones en cola; pulse B en cualquier momento.",
         "observationPattern": "Seleccionar la observación de la época {{epoch}}",
         "queuedObservationPattern": "Ir a la observación en cola de la época {{epoch}}"
       },
@@ -155,9 +161,9 @@
     },
     "photometry": {
       "screenSummary": {
-        "playArea": "El área de juego muestra una imagen CCD con aperturas circulares colocadas sobre estrellas.",
-        "controlArea": "Establezca los tamaños de apertura y anillo de cielo.",
-        "interactionHint": "Haga clic en una estrella para colocar o mover una apertura."
+        "playArea": "El área de juego muestra una imagen CCD con dos aperturas móviles. La apertura 1 empieza sobre una estrella variable y la apertura 2 sobre una estrella de comparación. Los paneles indican los píxeles y las cuentas de cada apertura y de su anillo de cielo, y la diferencia de magnitud entre las dos estrellas.",
+        "controlArea": "Elija la observación y ajuste el diámetro de apertura y los radios interior y exterior del anillo de cielo. También puede mostrar u ocultar las etiquetas de las aperturas.",
+        "interactionHint": "Arrastre cada apertura sobre una estrella, o muévala con las teclas de flecha. Luego recorra las observaciones y vea cómo cambia la diferencia de magnitud."
       },
       "currentDetailsMeasuredPattern": "Se muestra la observación {{epoch}} de {{total}}. La diferencia de magnitud medida es {{delta}}.",
       "currentDetailsNoMeasurementPattern": "Se muestra la observación {{epoch}} de {{total}}. Todavía no hay diferencia de magnitud disponible.",
@@ -177,14 +183,16 @@
     },
     "analyzer": {
       "screenSummary": {
-        "playArea": "El área de juego muestra una curva de luz: magnitud instrumental graficada contra fecha juliana.",
-        "controlArea": "Ingrese el período de prueba y ajuste el envolvimiento de fase.",
-        "interactionHint": "Ingrese un período de prueba y observe cómo se alinean los puntos de datos."
+        "playArea": "El área de juego muestra un campo estelar, una curva de luz de magnitud diferencial y una gráfica de búsqueda de período. La curva de luz y la búsqueda quedan vacías hasta que se seleccionan una estrella variable y una de comparación.",
+        "controlArea": "Grafique la curva de luz frente al tiempo o la fase, ajuste el desfase y muestre una herramienta que mide diferencias de magnitud. Ajuste el período de prueba, acerque o aleje la búsqueda de período o vaya al período de mínima dispersión.",
+        "interactionHint": "Primero seleccione una estrella variable y luego una de comparación en el campo estelar. Después ajuste el período de prueba hasta que la gráfica de fase forme una curva suave."
       },
       "currentDetailsWithDataPattern": "La curva de luz tiene {{count}} mediciones. El período de prueba es {{period}} días.",
       "currentDetailsNoDataPattern": "Todavía no hay curva de luz. Selecciona una estrella variable y una de comparación en el campo estelar.",
       "controls": {
         "lightCurveMode": "Modo de curva de luz",
+        "starField": "Campo estelar",
+        "starFieldHelpText": "Mueva el cursor con las teclas de flecha, manteniendo Mayús para avanzar un píxel a la vez, o pulse N o P para ir a la estrella siguiente o anterior. Pulse Intro o Espacio para seleccionar la estrella variable y luego de nuevo sobre la estrella de comparación.",
         "lightCurveModeHelpText": "Alternar entre graficar la magnitud diferencial frente a la fecha juliana o frente a la fase plegada.",
         "trialPeriodHelpText": "Ajustar el período de prueba en días para plegar la curva de luz y minimizar la dispersión PDM.",
         "phaseOffsetHelpText": "Desplazar la época de fase cero de la curva de luz plegada.",
@@ -195,6 +203,10 @@
       },
       "responses": {
         "modeTime": "Curva de luz cambiada al modo de tiempo.",
+        "cursorPattern": "Cursor en la columna {{x}}, fila {{y}}.",
+        "cursorOnStarPattern": "Estrella {{number}} de {{total}}, columna {{x}}, fila {{y}}.",
+        "variableSelectedPattern": "Estrella variable seleccionada en la columna {{x}}, fila {{y}}. Ahora seleccione una estrella de comparación.",
+        "comparisonSelectedPattern": "Estrella de comparación seleccionada en la columna {{x}}, fila {{y}}. La curva de luz tiene {{count}} mediciones.",
         "modePhase": "Curva de luz cambiada al modo de fase plegada.",
         "snappedToPeriodPattern": "Período de prueba ajustado a {{period}} días.",
         "selectionCleared": "Selecciones de estrellas borradas."
@@ -204,6 +216,6 @@
   "preferences": {
     "title": "Simulación",
     "showGrid": "Mostrar líneas de cuadrícula",
-    "invertImages": "Invertir imágenes (cielo oscuro)"
+    "invertImages": "Invertir imágenes (cielo claro)"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestPeriod, pdmScan, pdmTheta } from "../src/common/model/PDMCalculator.ts";
+import { bestPeriod, lowestThetaPerBin, pdmScan, pdmTheta } from "../src/common/model/PDMCalculator.ts";
 
 // Build a deterministic synthetic light curve: a sinusoid of known period sampled
 // at incommensurate intervals (so phases cover [0,1) rather than landing on a few
@@ -63,6 +63,27 @@ describe("pdmScan + bestPeriod", () => {
     const { epochs, mags } = syntheticCurve();
     expect(pdmScan(epochs, mags, 4.5, 5.5, 1)).toEqual([]);
     expect(pdmScan(epochs, mags, 5.5, 4.5, 50)).toEqual([]);
+  });
+
+  it("steps finely enough to resolve short-period dips", () => {
+    const { epochs, mags } = syntheticCurve();
+    const span = (epochs[epochs.length - 1] as number) - (epochs[0] as number);
+    const scan = pdmScan(epochs, mags, 0.2, 10, 100);
+    for (let i = 1; i < scan.length; i++) {
+      const previous = (scan[i - 1] as { period: number }).period;
+      const step = (scan[i] as { period: number }).period - previous;
+      expect(step).toBeLessThanOrEqual((previous * previous) / (10 * span) + 1e-12);
+    }
+    expect((scan[scan.length - 1] as { period: number }).period).toBe(10);
+  });
+
+  it("keeps the lowest theta when thinning a scan for the plot", () => {
+    const { epochs, mags } = syntheticCurve(0.45);
+    const scan = pdmScan(epochs, mags, 0.2, 10, 1000);
+    const thinned = lowestThetaPerBin(scan, 200);
+    expect(thinned.length).toBeLessThanOrEqual(200);
+    expect(bestPeriod(thinned)).toBe(bestPeriod(scan));
+    expect(lowestThetaPerBin([], 200)).toEqual([]);
   });
 
   it("returns null for an empty scan", () => {

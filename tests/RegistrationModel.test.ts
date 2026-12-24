@@ -21,4 +21,25 @@ describe("RegistrationModel", () => {
     model.reset();
     expect(model.isFieldAligned(2)).toBe(false);
   });
+
+  it("shows a hidden field when it is put on top", () => {
+    const model = new RegistrationModel(new VariableStarPhotometryPreferencesModel());
+    expect(model.shown3Property.value).toBe(false);
+    model.switchOnTopField();
+    expect(model.onTopIndexProperty.value).toBe(3);
+    expect(model.shown3Property.value).toBe(true);
+    model.reset();
+    expect(model.shown3Property.value).toBe(false);
+    expect(model.shown2Property.value).toBe(true);
+  });
+
+  it("leaves the shared preferences alone on reset", () => {
+    const preferences = new VariableStarPhotometryPreferencesModel();
+    const model = new RegistrationModel(preferences);
+    model.invertColorsProperty.value = true;
+    model.showGridProperty.value = true;
+    model.reset();
+    expect(preferences.invertImagesProperty.value).toBe(true);
+    expect(preferences.showGridProperty.value).toBe(true);
+  });
 });

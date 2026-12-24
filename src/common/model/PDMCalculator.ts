@@ -33,6 +33,9 @@ const PDM_NB = 5; // number of phase bins
 const PDM_NC = 2; // number of interleaved phase offsets
 export const PDM_M = PDM_NB * PDM_NC; // total bins = 10
 
+/** Trial periods per 1/T of frequency, for data spanning T days. */
+const PDM_OVERSAMPLE = 20;
+
 /**
  * Computes the PDM θ statistic for a single trial period using
  * the Flash interleaved-bin strategy.
@@ -112,7 +115,15 @@ export function pdmTheta(epochs: readonly number[], mags: readonly number[], per
 }
 
 /**
- * Scans trial periods across [periodMin, periodMax] in `nSteps` equal steps.
+ * Scans trial periods across [periodMin, periodMax].
+ *
+ * A θ dip at period P is only about P²/T wide for data spanning T days, so equal
+ * steps in P skip the dips of short-period stars. Each step is therefore the
+ * smaller of
+ *   - (periodMax − periodMin) / (nSteps − 1), which keeps the plot smooth, and
+ *   - P² / (PDM_OVERSAMPLE · T), an even step in frequency that resolves the dips.
+ *
+ * @param nSteps the fewest trial periods to evaluate; short periods add more.
  */
 export function pdmScan(
   epochs: readonly number[],
@@ -126,12 +137,51 @@ export function pdmScan(
   if (nSteps < 2 || periodMax <= periodMin) {
     return results;
   }
-  const dp = (periodMax - periodMin) / (nSteps - 1);
-  for (let i = 0; i < nSteps; i++) {
-    const period = periodMin + i * dp;
-    results.push({ period, theta: pdmTheta(epochs, mags, period, t0) });
+  let firstEpoch = Infinity;
+  let lastEpoch = -Infinity;
+  for (const epoch of epochs) {
+    firstEpoch = Math.min(firstEpoch, epoch);
+    lastEpoch = Math.max(lastEpoch, epoch);
   }
+  const timeSpan = lastEpoch - firstEpoch;
+  const largestStep = (periodMax - periodMin) / (nSteps - 1);
+
+  let period = periodMin;
+  while (period < periodMax) {
+    results.push({ period, theta: pdmTheta(epochs, mags, period, t0) });
+    const resolvingStep = timeSpan > 0 ? (period * period) / (PDM_OVERSAMPLE * timeSpan) : largestStep;
+    period += Math.min(largestStep, resolvingStep);
+  }
+  results.push({ period: periodMax, theta: pdmTheta(epochs, mags, periodMax, t0) });
   return results;
+}
+
+/**
+ * Thins a scan for plotting: keeps the lowest θ in each of `binCount` equal
+ * period bins, so a dip narrower than one plotted pixel is still drawn.
+ */
+export function lowestThetaPerBin(scan: readonly PdmPoint[], binCount: number): PdmPoint[] {
+  const first = scan[0];
+  const last = scan[scan.length - 1];
+  if (first === undefined || last === undefined || last.period <= first.period) {
+    return [...scan];
+  }
+  const lowest: PdmPoint[] = [];
+  let currentBin = -1;
+  for (const point of scan) {
+    const bin = Math.min(
+      binCount - 1,
+      Math.floor((binCount * (point.period - first.period)) / (last.period - first.period)),
+    );
+    const kept = lowest[lowest.length - 1];
+    if (bin !== currentBin || kept === undefined) {
+      lowest.push(point);
+      currentBin = bin;
+    } else if (point.theta < kept.theta) {
+      lowest[lowest.length - 1] = point;
+    }
+  }
+  return lowest;
 }
 
 /** Returns the period with the smallest θ in a scan, or null if empty. */

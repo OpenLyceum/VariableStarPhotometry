@@ -62,19 +62,22 @@ the negative of that error: field 2 (−14, +9), field 3 (+11, −17), the answe
 Question 6. (Without the error the frames started perfectly aligned and there was nothing to register.)
 
 Working fields 2 and 3 have XY offsets (±**100 px** per axis), show/hide toggles, and "on top" selection
-(2 or 3). The on-top field can render at **40% opacity** when transparency is enabled. Arrow keys nudge
-the active field 1 px per press. Invert colors and show grid sync with global preferences.
+(2 or 3). Putting a field on top also shows it. The on-top field can render at **40% opacity** when transparency is enabled. Offsets are whole
+pixels: arrow keys nudge the active field 5 px per press, or 1 px with Shift. Invert colors and show grid
+sync with global preferences, so Reset All leaves both alone.
 
 ## Blink Comparator
 
 - `selectedObsIndexProperty` — epoch highlighted in the observation list
+- `firstVisibleObsIndexProperty` — first of the 13 visible list rows; scrolling moves it without changing the
+  selection, and a new selection is brought into view
 - `blinkQueue` — ordered observation **indices** to cycle
 - `displayedObsIndexProperty` — queue frame if queue non-empty, else selected index
 - `isBlinkingProperty` — default **true**; needs **≥ 2** queue entries to advance
 - `blinkIntervalMsProperty` — 200–2000 ms (default 600)
 - Default queue: indices **`[0, 36]`**
 
-Blinking advances via `step(dt)` (Joist frame loop), not `setInterval`.
+The **B** key starts and stops blinking. Blinking advances via `step(dt)` (Joist frame loop), not `setInterval`.
 
 ## Aperture photometry (Photometry screen)
 
@@ -94,7 +97,7 @@ For centre (cx, cy):
 disc_counts   = Σ pixel in disc (r ≤ r_aperture)
 sky_mean      = mean pixel in annulus (r_inner < r ≤ r_outer)
 net_flux      = disc_counts − sky_mean × |disc_pixels|
-Δm            = −2.5 log₁₀(f₁ / f₂)    (null if either net_flux ≤ 0)
+Δm            = −2.5 log₁₀(f₁ / f₂)    (null if either net_flux ≤ 0 or not finite)
 ```
 
 ## Analyzer
@@ -102,6 +105,8 @@ net_flux      = disc_counts − sky_mean × |disc_pixels|
 ### Star selection
 
 Click 1 → variable star (green); click 2 → comparison (blue square); third click restarts selection.
+From the keyboard, the focused field has a cursor: arrow keys move it 5 px (1 px with Shift), N and P jump to
+the next or previous star, and Enter or Space selects.
 Fixed default aperture geometry matches Photometry defaults.
 
 ### Measurements
@@ -113,17 +118,18 @@ null Δm (bad flux, saturation, poor placement) are **omitted** from `measuremen
 
 | Mode | x-axis | Notes |
 |---|---|---|
-| `"time"` | Julian epoch (days) | Vertical markers at multiples of `trialPeriod` offset by `phaseOffset` |
+| `"time"` | Julian epoch (days) | Vertical markers at multiples of `trialPeriod` offset by `phaseOffset`; every multiple is drawn |
 | `"phase"` | φ ∈ [0, 1) | φ = ((epoch − phaseOffset) / trialPeriod) mod 1 |
 
-`trialPeriodProperty` is student-adjustable (0.1–100 d, default 1.0). `phaseOffsetProperty` sets zero
+`trialPeriodProperty` is student-adjustable (0.1–100 d in steps of 0.001 d, default 1.0). `phaseOffsetProperty` (steps of 0.01 d) sets zero
 phase for folding **and** PDM reference *t*₀.
 
 ### Phase Dispersion Minimization
 
 The sim implements the **NAAP Flash interleaved PDM** (5 phase bins × 2 offsets = 10 bins), not the
-simple textbook σ²_bins / σ²_total ratio. Scan uses **400 steps** over `pdmZoomRangeProperty` (initial
-window **0.2–10 days**). Requires **≥ 6** measurements or scan returns empty. Minimum θ indicates the
+simple textbook σ²_bins / σ²_total ratio. A θ dip at period P is only about P²/T wide for data
+spanning T days, so the scan over `pdmZoomRangeProperty` (initial window **0.2–10 days**) steps by the smaller of
+1/999 of the window and P²/(20 T). The plot keeps the lowest θ in each pixel. Requires **≥ 11** measurements or scan returns empty. Minimum θ indicates the
 best-fit period; δ Cep's true period ≈ **5.37 d** when variable and comparison are chosen correctly.
 
 Students can zoom in/out around a period, undo zoom history, and fold the curve at the trial period.

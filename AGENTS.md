@@ -31,8 +31,8 @@ Four **independent** screen models — **no cross-screen state** (registration o
 
 | Screen | Model | Notes |
 |---|---|---|
-| **Registration** | `RegistrationModel` | Three **fixed** epoch indices with XY offsets (±100 px), on-top selection, transparency; arrow-key nudge |
-| **Blink Comparator** | `BlinkComparatorModel` | Observation queue + blink timer; default queue `[0, 36]`; blinking advances in `step(dt)`, not `setInterval` |
+| **Registration** | `RegistrationModel` | Three **fixed** epoch indices with XY offsets (±100 px), on-top selection, transparency; arrow-key nudge (5 px, Shift 1 px) |
+| **Blink Comparator** | `BlinkComparatorModel` | Observation queue + blink timer; default queue `[0, 36]`; blinking advances in `step(dt)`, not `setInterval`; list rows update in place to keep keyboard focus |
 | **Photometry** | `PhotometryModel` | Two draggable apertures; sky annulus subtraction; Δm = −2.5 log₁₀(f₁/f₂) on **raw counts** (before display γ) |
 | **Analyzer** | `AnalyzerModel` | Light-curve measurements, PDM θ scan (minimum θ = best period), zoom history |
 

@@ -58,7 +58,7 @@ const clampPdmRange = (min: number, max: number): Range | null => {
   return new Range(lo, hi);
 };
 
-/** Number of trial periods evaluated per scan (resolution adapts to zoom). */
+/** Fewest trial periods evaluated per scan (resolution adapts to zoom). */
 const PDM_SCAN_STEPS = VariableStarPhotometryConstants.PDM.SCAN_STEPS;
 
 export class AnalyzerModel implements TModel {

@@ -13,7 +13,7 @@ import { DragListener, HBox, Line, Node, Rectangle, type SceneryEvent, Text, VBo
 import { NumberControl } from "scenerystack/scenery-phet";
 import { TextPushButton } from "scenerystack/sun";
 import { Utterance } from "scenerystack/utterance-queue";
-import { bestPeriod } from "../../common/model/PDMCalculator.js";
+import { bestPeriod, lowestThetaPerBin } from "../../common/model/PDMCalculator.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../common/VariableStarPhotometryButtonOptions.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import VariableStarPhotometryColors from "../../VariableStarPhotometryColors.js";
@@ -21,6 +21,9 @@ import VariableStarPhotometryConstants from "../../VariableStarPhotometryConstan
 import { type AnalyzerModel, PERIOD_RANGE } from "../model/AnalyzerModel.js";
 import { HEADER_FONT, LABEL_FONT, SMALL_FONT, singleRowNumberControlLayout, TICK_FONT } from "./analyzerViewOptions.js";
 import { applyChartRescale, decimalsFor, tickSpacingForSpan } from "./chartRescale.js";
+
+/** Smallest trial-period change (days), fine enough to refine a short period. */
+const TRIAL_PERIOD_STEP = 0.001;
 
 export class AnalyzerPeriodSearchNode extends VBox {
   public constructor(model: AnalyzerModel) {
@@ -109,7 +112,7 @@ export class AnalyzerPeriodSearchNode extends VBox {
       return clampPdmViewX(local.x);
     };
     // Pointer-only: rubber-band zoom / click-to-set period. Keyboard period control is
-    // via the period NumberPicker elsewhere; a RichDragListener would not map
+    // via the trial-period control above the plot; a RichDragListener would not map
     // sensibly onto drag-to-zoom-range selection.
     pdmHit.addInputListener(
       new DragListener({
@@ -176,7 +179,8 @@ export class AnalyzerPeriodSearchNode extends VBox {
     const updatePdmData = () => {
       const scan = model.pdmScanResultsProperty.value;
       pdmEmptyMsg.visible = scan.length === 0;
-      pdmLine.setDataSet(scan.map((p) => new Vector2(p.period, Math.min(1.2, p.theta))));
+      // One point per plotted pixel, keeping the lowest θ so narrow dips still show.
+      pdmLine.setDataSet(lowestThetaPerBin(scan, PDM_W).map((p) => new Vector2(p.period, Math.min(1.2, p.theta))));
     };
 
     const updateMarker = () => {
@@ -202,12 +206,13 @@ export class AnalyzerPeriodSearchNode extends VBox {
       model.trialPeriodProperty,
       PERIOD_RANGE,
       {
+        delta: TRIAL_PERIOD_STEP,
         titleNodeOptions: { font: LABEL_FONT, fill: VariableStarPhotometryColors.textColorProperty },
         numberDisplayOptions: {
           textOptions: { font: LABEL_FONT },
           decimalPlaces: 4,
         },
-        sliderOptions: { trackSize: new Dimension2(120, 3) },
+        sliderOptions: { trackSize: new Dimension2(120, 3), keyboardStep: 0.01, pageKeyboardStep: 1 },
         layoutFunction: singleRowNumberControlLayout,
         accessibleName: strings.trialPeriodAxisStringProperty,
         accessibleHelpText: a11y.controls.trialPeriodHelpTextStringProperty,

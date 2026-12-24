@@ -63,12 +63,15 @@ const ANALYZER = {
   PDM_HEIGHT: 98, // period-search plot height (px)
   DRAG_ZOOM_THRESHOLD: 6, // distinguish a period click from rubber-band zoom (px)
   COLUMN_SPACING: 30, // space between the field and observations (px)
+  CROWDED_GUIDE_COUNT: 40, // above this many period guide lines, draw them thinner
+  CURSOR_STEP: 5, // star-field cursor step per arrow-key press (px)
+  CURSOR_FINE_STEP: 1, // star-field cursor step with Shift (px)
   SECTION_SPACING: 10, // space above the period-search section (px)
 } as const;
 
 /** Analysis constants for the PDM period finder. */
 const PDM = {
-  SCAN_STEPS: 400, // number of trial periods evaluated per scan pass
+  SCAN_STEPS: 1000, // fewest trial periods per scan pass (≥ one per plotted px); short periods add more
 } as const;
 
 const VariableStarPhotometryConstants = {

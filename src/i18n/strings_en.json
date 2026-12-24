@@ -28,7 +28,7 @@
       "appearanceOptions": "Appearance Options",
       "makeTopTransparent": "make top field transparent",
       "invertColors": "invert colors",
-      "tip": "Tip: select starfield 2 or 3, then drag the image for coarse alignment and use arrow keys for fine adjustment."
+      "tip": "Tip: select starfield 2 or 3, then drag the image or use the arrow keys for coarse alignment. Hold Shift with the arrow keys to move one pixel at a time."
     },
     "blink": {
       "title": "Blink Comparator",
@@ -41,6 +41,7 @@
       "observationsList": "observations list:",
       "blinkingQueue": "blinking queue:",
       "blink": "blink",
+      "toggleBlinking": "Start or stop blinking",
       "fast": "fast",
       "slow": "slow",
       "rate": "rate:",
@@ -95,6 +96,11 @@
       "showDifferenceTool": "show difference tool",
       "bestPeriodPattern": "best: {{value}} d",
       "differenceToolControls": "Difference Tool",
+      "starSelectionControls": "Star Selection",
+      "moveCursor": "Move the field cursor",
+      "moveCursorSlower": "Move in one-pixel steps",
+      "jumpToStar": "Jump to next or previous star",
+      "selectStar": "Select the star at the cursor",
       "moveDeltaBar": "Move delta bar up or down",
       "moveDeltaBarDescription": "With a delta bar focused, hold Up or Down arrow keys, or W or S, to move it.",
       "moveDeltaBarSlower": "Move delta bar more slowly",
@@ -104,9 +110,9 @@
   "a11y": {
     "registration": {
       "screenSummary": {
-        "playArea": "The play area shows a reference CCD image of a star field alongside a second image taken at a different epoch. Both images contain identical stars that can be aligned.",
-        "controlArea": "Controls let you shift and rotate the second image to align it with the reference. A Reset All button returns everything to the starting state.",
-        "interactionHint": "Drag the comparison image to align the star patterns, then use fine-tune controls for precise registration."
+        "playArea": "The play area shows three CCD images of the same star field, taken at different epochs and laid over each other. Star field 1 is the fixed reference. Star fields 2 and 3 are shifted from it by small pointing errors, and star field 3 is hidden at first.",
+        "controlArea": "For star fields 2 and 3 you can choose whether the field is shown, which one is on top, and its horizontal and vertical offsets. You can also make the top field transparent and invert the colors. A Reset All button restores the starting state.",
+        "interactionHint": "Move the top star field with the work area's arrow keys, by dragging, or with the offset controls until its stars line up with star field 1."
       },
       "currentDetailsPattern": "Star field {{number}} is on top, offset {{x}} pixels horizontally and {{y}} pixels vertically.",
       "controls": {
@@ -116,8 +122,8 @@
         "xOffsetPattern": "Star field {{number}} horizontal offset",
         "yOffsetPattern": "Star field {{number}} vertical offset",
         "workArea": "Work area",
-        "workAreaHelpText": "Drag or use arrow keys to align the top star field; hold Shift for fine steps.",
-        "switchOnTopHelpText": "Swap which movable star field is on top, or press J.",
+        "workAreaHelpText": "Drag or use arrow keys to align the top star field; hold Shift to move one pixel at a time.",
+        "switchOnTopHelpText": "Swap which movable star field is on top and show it, or press J.",
         "makeTopTransparentHelpText": "Make the top star field translucent so the reference field shows through."
       },
       "responses": {
@@ -128,9 +134,9 @@
     },
     "blinkComparator": {
       "screenSummary": {
-        "playArea": "The play area alternates between two registered CCD images of the same star field. Variable stars appear to flicker when the images are blinked.",
-        "controlArea": "Adjust the blink speed and select which pair of images to compare. Click a star to mark it as a candidate variable.",
-        "interactionHint": "Watch for stars that change brightness between frames. Click a blinking star to identify it."
+        "playArea": "The play area shows one CCD image of the star field at a time. While blinking is on, it steps through the observations in the blinking queue, so variable stars appear to flicker.",
+        "controlArea": "Select an observation in the scrolling list and add it to the blinking queue, or remove the current one. Start or stop blinking, step through the queue by hand, change the blink speed, and show or hide the crosshairs.",
+        "interactionHint": "Queue observations from different epochs, then watch for stars that change brightness between images."
       },
       "currentDetailsBlinkingPattern": "The blinking queue holds {{count}} observations and is blinking.",
       "currentDetailsPausedPattern": "The blinking queue holds {{count}} observations and is not blinking.",
@@ -143,7 +149,7 @@
         "blinkSpeedHelpText": "Adjust the delay between blinked frames from fast to slow.",
         "addToQueueHelpText": "Add the selected observation epoch to the blinking queue.",
         "removeFromQueueHelpText": "Remove the current epoch from the blinking queue.",
-        "blinkHelpText": "Start or stop alternating between queued observations; press Space anytime.",
+        "blinkHelpText": "Start or stop alternating between queued observations; press B anytime.",
         "observationPattern": "Select observation at epoch {{epoch}}",
         "queuedObservationPattern": "Go to queued observation at epoch {{epoch}}"
       },
@@ -155,9 +161,9 @@
     },
     "photometry": {
       "screenSummary": {
-        "playArea": "The play area shows a CCD image with circular apertures placed on stars. Counts within the aperture are summed to measure stellar brightness.",
-        "controlArea": "Set aperture and sky annulus sizes. Select one star as the variable and others as comparison stars. Measured instrumental magnitudes appear in the table.",
-        "interactionHint": "Click a star to place or move an aperture. Adjust aperture size and measure brightness for the variable and comparison stars."
+        "playArea": "The play area shows a CCD image with two movable apertures. Aperture 1 starts on a variable star and aperture 2 on a comparison star. Panels list the pixels and counts in each aperture and its sky ring, and the magnitude difference between the two stars.",
+        "controlArea": "Choose the observation, and set the aperture diameter and the inner and outer radii of the sky ring. You can also show or hide the aperture labels.",
+        "interactionHint": "Drag each aperture onto a star, or move it with the arrow keys. Then step through the observations and see how the magnitude difference changes."
       },
       "currentDetailsMeasuredPattern": "Observation {{epoch}} of {{total}} is displayed. The measured magnitude difference is {{delta}}.",
       "currentDetailsNoMeasurementPattern": "Observation {{epoch}} of {{total}} is displayed. No magnitude difference is available yet.",
@@ -177,14 +183,16 @@
     },
     "analyzer": {
       "screenSummary": {
-        "playArea": "The play area shows a light curve: instrumental magnitude plotted against Julian Date. Use phase-folding to reveal the variability period.",
-        "controlArea": "Enter the trial period and adjust phase wrapping to fold the light curve. Best-fit period minimizes scatter in the folded curve.",
-        "interactionHint": "Enter a trial period and observe how the data points align. Adjust until the folded light curve is smooth."
+        "playArea": "The play area shows a star field, a light curve of differential magnitude, and a period-search plot. The light curve and period search stay empty until a variable star and a comparison star are selected.",
+        "controlArea": "Plot the light curve against time or phase, set the phase offset, and show a tool that measures magnitude differences. Set the trial period, zoom the period search, or snap to the period with the least dispersion.",
+        "interactionHint": "First select a variable star and then a comparison star in the star field. Then adjust the trial period until the phase plot forms a smooth curve."
       },
       "currentDetailsWithDataPattern": "The light curve has {{count}} measurements. The trial period is {{period}} days.",
       "currentDetailsNoDataPattern": "No light curve yet. Select a variable star and a comparison star in the star field.",
       "controls": {
         "lightCurveMode": "Light curve mode",
+        "starField": "Star field",
+        "starFieldHelpText": "Move the cursor with arrow keys, holding Shift for one-pixel steps, or press N or P to jump to the next or previous star. Press Enter or Space to select the variable star, then again on the comparison star.",
         "lightCurveModeHelpText": "Switch between plotting differential magnitude against Julian date or folded phase.",
         "trialPeriodHelpText": "Adjust the trial period in days to fold the light curve and minimize PDM dispersion.",
         "phaseOffsetHelpText": "Shift the zero-phase reference epoch of the folded light curve.",
@@ -195,6 +203,10 @@
       },
       "responses": {
         "modeTime": "Light curve switched to time mode.",
+        "cursorPattern": "Cursor at column {{x}}, row {{y}}.",
+        "cursorOnStarPattern": "Star {{number}} of {{total}}, column {{x}}, row {{y}}.",
+        "variableSelectedPattern": "Variable star selected at column {{x}}, row {{y}}. Now select a comparison star.",
+        "comparisonSelectedPattern": "Comparison star selected at column {{x}}, row {{y}}. The light curve has {{count}} measurements.",
         "modePhase": "Light curve switched to folded phase mode.",
         "snappedToPeriodPattern": "Trial period snapped to {{period}} days.",
         "selectionCleared": "Star selections cleared."
@@ -204,6 +216,6 @@
   "preferences": {
     "title": "Simulation",
     "showGrid": "Show Grid Lines",
-    "invertImages": "Invert Images (dark sky)"
+    "invertImages": "Invert Images (light sky)"
   }
 }

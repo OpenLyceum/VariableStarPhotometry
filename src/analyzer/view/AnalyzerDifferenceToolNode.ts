@@ -18,9 +18,15 @@ import { SMALL_FONT } from "./analyzerViewOptions.js";
 const OBS_W = VariableStarPhotometryConstants.ANALYZER.OBSERVATIONS_WIDTH;
 const OBS_H = VariableStarPhotometryConstants.ANALYZER.OBSERVATIONS_HEIGHT;
 
+const BAR_1_START_Y = OBS_H * 0.35;
+const BAR_2_START_Y = OBS_H * 0.65;
+
 export class AnalyzerDifferenceToolNode extends Node {
   /** Refresh callback for chart-coordinate changes and bar movement. */
   private readonly updateOverlay: () => void;
+
+  /** Returns both bars to their starting positions. */
+  private readonly resetBars: () => void;
 
   public constructor(
     obsTransform: ChartTransform,
@@ -33,8 +39,8 @@ export class AnalyzerDifferenceToolNode extends Node {
     const a11yControls = StringManager.getInstance().getAnalyzerA11yStrings().controls;
     // Flash DeltaMagOverlay equivalent: two draggable horizontal bars whose
     // separation reports a magnitude difference in the current plot scale.
-    let deltaBar1Y = OBS_H * 0.35;
-    let deltaBar2Y = OBS_H * 0.65;
+    let deltaBar1Y = BAR_1_START_Y;
+    let deltaBar2Y = BAR_2_START_Y;
     const deltaBar1 = new Line(0, deltaBar1Y, OBS_W, deltaBar1Y, {
       stroke: VariableStarPhotometryColors.deltaBarColorProperty,
       lineWidth: 1,
@@ -152,8 +158,18 @@ export class AnalyzerDifferenceToolNode extends Node {
     };
 
     this.updateOverlay = updateDeltaOverlayAndHits;
+    this.resetBars = () => {
+      deltaBar1Y = BAR_1_START_Y;
+      deltaBar2Y = BAR_2_START_Y;
+      updateDeltaOverlayAndHits();
+    };
     this.pdomOrder = [deltaBar1Hit, deltaBar2Hit];
     this.update();
+  }
+
+  /** Return both bars to their starting positions. */
+  public reset(): void {
+    this.resetBars();
   }
 
   /** Reposition the bars and refresh their magnitude difference. */

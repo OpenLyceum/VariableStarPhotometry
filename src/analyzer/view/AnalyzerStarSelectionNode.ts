@@ -1,17 +1,32 @@
 /**
  * AnalyzerStarSelectionNode.ts
  *
- * CCD field, star-selection markers, pointer crosshair, and selection controls.
+ * CCD field, star-selection markers, pointer/keyboard field cursor, and selection controls.
  */
 import { BooleanProperty } from "scenerystack/axon";
-import { Bounds2, roundSymmetric, Vector2 } from "scenerystack/dot";
+import { Bounds2, Vector2, Vector2Property } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Circle, HBox, Line, Node, Rectangle, RichText, type SceneryEvent, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
+import {
+  Circle,
+  HBox,
+  KeyboardDragListener,
+  KeyboardListener,
+  Line,
+  Node,
+  Rectangle,
+  RichText,
+  type SceneryEvent,
+  Text,
+  VBox,
+} from "scenerystack/scenery";
+import { AccessibleDraggableOptions } from "scenerystack/scenery-phet";
 import { Checkbox, TextPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
+import { fieldPixelAt } from "../../common/model/fieldPixel.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../common/VariableStarPhotometryButtonOptions.js";
 import { FieldGridNode } from "../../common/view/FieldGridNode.js";
+import { PixelReadoutNode } from "../../common/view/PixelReadoutNode.js";
 import { StarFieldNode } from "../../common/view/StarFieldNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { VariableStarPhotometryPreferencesModel } from "../../preferences/VariableStarPhotometryPreferencesModel.js";
@@ -19,6 +34,7 @@ import VariableStarPhotometryColors from "../../VariableStarPhotometryColors.js"
 import VariableStarPhotometryConstants from "../../VariableStarPhotometryConstants.js";
 import type { AnalyzerModel } from "../model/AnalyzerModel.js";
 import { SMALL_FONT } from "./analyzerViewOptions.js";
+import { adjacentStar, STARS_LEFT_TO_RIGHT } from "./starNavigation.js";
 
 const FIELD_W = VariableStarPhotometryConstants.FIELD.WIDTH;
 const FIELD_H = VariableStarPhotometryConstants.FIELD.HEIGHT;
@@ -26,6 +42,9 @@ const FIELD_H = VariableStarPhotometryConstants.FIELD.HEIGHT;
 export class AnalyzerStarSelectionNode extends VBox {
   /** View-owned crosshair visibility, independent of the scientific model. */
   private readonly showCrosshairProperty: BooleanProperty;
+
+  /** CCD pixel under the field cursor. */
+  private readonly cursorPixelProperty: Vector2Property;
 
   public constructor(model: AnalyzerModel, preferences: VariableStarPhotometryPreferencesModel) {
     // These components share the non-disposable ScreenView lifetime.
@@ -75,7 +94,7 @@ export class AnalyzerStarSelectionNode extends VBox {
       }
     });
 
-    // Crosshair following the pointer.
+    // Crosshair on the field cursor, which the pointer or the keyboard can move.
     const crosshairH = new Line(0, 0, FIELD_W, 0, {
       stroke: VariableStarPhotometryColors.crosshairColorProperty,
       lineWidth: 1,
@@ -87,32 +106,40 @@ export class AnalyzerStarSelectionNode extends VBox {
     const crosshair = new Node({ children: [crosshairH, crosshairV], pickable: false, visible: false });
 
     // Coordinate readout near the crosshair (matching Flash's xField/yField).
-    const crosshairCoordText = new Text("", {
-      font: new PhetFont({ size: 10, family: "monospace" }),
-      fill: VariableStarPhotometryColors.crosshairColorProperty,
-      pickable: false,
-    });
-    const crosshairCoordBg = new Rectangle(0, 0, 1, 1, {
-      fill: VariableStarPhotometryColors.controlPanelFillProperty,
-      stroke: VariableStarPhotometryColors.crosshairColorProperty,
-      lineWidth: 0.5,
-      cornerRadius: 2,
-      pickable: false,
-    });
-    const crosshairCoords = new Node({
-      children: [crosshairCoordBg, crosshairCoordText],
-      pickable: false,
-      visible: false,
+    const crosshairCoords = new PixelReadoutNode(
+      VariableStarPhotometryColors.crosshairColorProperty,
+      VariableStarPhotometryColors.crosshairColorProperty,
+    );
+
+    const cursorPixelProperty = new Vector2Property(new Vector2(Math.floor(FIELD_W / 2), Math.floor(FIELD_H / 2)));
+    cursorPixelProperty.link((pixel) => {
+      const center = fieldMVT.modelToViewXY(pixel.x + 0.5, pixel.y + 0.5);
+      crosshairH.y = center.y;
+      crosshairV.x = center.x;
+      crosshairCoords.setReadout(`${pixel.x}, ${pixel.y}`);
+      crosshairCoords.placeBeside(center.x, center.y, FIELD_W, FIELD_H);
     });
 
-    const hitArea = new Rectangle(0, 0, FIELD_W, FIELD_H, { fill: "transparent", cursor: "crosshair" });
+    const hitArea = new Rectangle(0, 0, FIELD_W, FIELD_H, {
+      ...AccessibleDraggableOptions,
+      fill: "transparent",
+      cursor: "crosshair",
+      accessibleName: a11y.controls.starFieldStringProperty,
+      accessibleHelpText: a11y.controls.starFieldHelpTextStringProperty,
+    });
     let pointerInside = false;
+    let hasFocus = false;
     const updateCrosshairVisible = () => {
-      const visible = showCrosshairProperty.value && pointerInside;
+      // With keyboard focus the crosshair is the cursor, so it shows even when the checkbox is off.
+      const visible = hasFocus || (showCrosshairProperty.value && pointerInside);
       crosshair.visible = visible;
       crosshairCoords.visible = visible;
     };
     showCrosshairProperty.link(updateCrosshairVisible);
+
+    const pixelFromEvent = (event: SceneryEvent) =>
+      fieldPixelAt(fieldMVT.viewToModelPosition(hitArea.globalToLocalPoint(event.pointer.point)));
+
     hitArea.addInputListener({
       enter: () => {
         pointerInside = true;
@@ -122,36 +149,85 @@ export class AnalyzerStarSelectionNode extends VBox {
         pointerInside = false;
         updateCrosshairVisible();
       },
+      focus: () => {
+        hasFocus = true;
+        updateCrosshairVisible();
+      },
+      blur: () => {
+        hasFocus = false;
+        updateCrosshairVisible();
+      },
       move: (event: SceneryEvent) => {
-        const viewPoint = hitArea.globalToLocalPoint(event.pointer.point);
-        crosshairH.y = viewPoint.y;
-        crosshairV.x = viewPoint.x;
-
-        // Update coordinate readout (clamped to field bounds like Flash).
-        const px = Math.max(0, Math.min(FIELD_W - 1, roundSymmetric(viewPoint.x)));
-        const py = Math.max(0, Math.min(FIELD_H - 1, roundSymmetric(viewPoint.y)));
-        crosshairCoordText.string = `${px}, ${py}`;
-        crosshairCoordBg.setRect(0, 0, crosshairCoordText.width + 6, crosshairCoordText.height + 4);
-        crosshairCoordText.x = 3;
-        crosshairCoordText.y = 2;
-        // Position to the right of the cursor, or left if too close to the edge.
-        if (viewPoint.x + 15 + crosshairCoordBg.width < FIELD_W) {
-          crosshairCoords.x = viewPoint.x + 15;
-        } else {
-          crosshairCoords.x = viewPoint.x - 15 - crosshairCoordBg.width;
-        }
-        crosshairCoords.y = Math.max(
-          0,
-          Math.min(FIELD_H - crosshairCoordBg.height, viewPoint.y - crosshairCoordBg.height / 2),
-        );
+        cursorPixelProperty.value = pixelFromEvent(event);
       },
       down: (event: SceneryEvent) => {
-        // Convert the pointer position from field-container view space to model
-        // (CCD pixel) space before passing to the model.
-        const viewPoint = hitArea.globalToLocalPoint(event.pointer.point);
-        const modelPoint = fieldMVT.viewToModelPosition(viewPoint);
-        model.selectStarAt(new Vector2(roundSymmetric(modelPoint.x), roundSymmetric(modelPoint.y)));
+        cursorPixelProperty.value = pixelFromEvent(event);
+        model.selectStarAt(cursorPixelProperty.value);
       },
+    });
+
+    const cursorUtterance = new Utterance();
+    const announceCursor = () => {
+      const { x, y } = cursorPixelProperty.value;
+      const starIndex = STARS_LEFT_TO_RIGHT.findIndex((star) => star.x === x && star.y === y);
+      cursorUtterance.alert =
+        starIndex < 0
+          ? StringUtils.fillIn(a11y.responses.cursorPatternStringProperty.value, { x, y })
+          : StringUtils.fillIn(a11y.responses.cursorOnStarPatternStringProperty.value, {
+              number: starIndex + 1,
+              total: STARS_LEFT_TO_RIGHT.length,
+              x,
+              y,
+            });
+      hitArea.addAccessibleContextResponse(cursorUtterance);
+    };
+
+    hitArea.addInputListener(
+      new KeyboardDragListener({
+        dragDelta: VariableStarPhotometryConstants.ANALYZER.CURSOR_STEP,
+        shiftDragDelta: VariableStarPhotometryConstants.ANALYZER.CURSOR_FINE_STEP,
+        drag: (_event, listener) => {
+          cursorPixelProperty.value = fieldPixelAt(cursorPixelProperty.value.plus(listener.modelDelta));
+        },
+        end: announceCursor,
+      }),
+    );
+
+    // Next or previous star to the right or left of the cursor, wrapping at the edges.
+    const jumpToStar = (direction: 1 | -1) => {
+      const next = adjacentStar(cursorPixelProperty.value, direction);
+      cursorPixelProperty.value = new Vector2(next.x, next.y);
+      announceCursor();
+    };
+    hitArea.addInputListener(new KeyboardListener({ keys: ["n"], fire: () => jumpToStar(1) }));
+    hitArea.addInputListener(new KeyboardListener({ keys: ["p"], fire: () => jumpToStar(-1) }));
+    hitArea.addInputListener(
+      new KeyboardListener({
+        keys: ["enter", "space"],
+        fire: () => model.selectStarAt(cursorPixelProperty.value),
+      }),
+    );
+
+    // Announce each selection, whether it was made by pointer or keyboard.
+    const selectionUtterance = new Utterance();
+    model.variableStarPositionProperty.lazyLink((position) => {
+      if (position) {
+        selectionUtterance.alert = StringUtils.fillIn(a11y.responses.variableSelectedPatternStringProperty.value, {
+          x: position.x,
+          y: position.y,
+        });
+        hitArea.addAccessibleContextResponse(selectionUtterance);
+      }
+    });
+    model.comparisonStarPositionProperty.lazyLink((position) => {
+      if (position) {
+        selectionUtterance.alert = StringUtils.fillIn(a11y.responses.comparisonSelectedPatternStringProperty.value, {
+          x: position.x,
+          y: position.y,
+          count: model.measurementsProperty.value.length,
+        });
+        hitArea.addAccessibleContextResponse(selectionUtterance);
+      }
     });
 
     // Markers and the crosshair must not resize the fixed CCD field during selection.
@@ -231,12 +307,14 @@ export class AnalyzerStarSelectionNode extends VBox {
         new HBox({ spacing: 12, children: [clearButton, crosshairCheckbox] }),
       ],
     });
-    this.pdomOrder = [clearButton, crosshairCheckbox];
+    this.pdomOrder = [hitArea, clearButton, crosshairCheckbox];
     this.showCrosshairProperty = showCrosshairProperty;
+    this.cursorPixelProperty = cursorPixelProperty;
   }
 
-  /** Restore the field display toggle when Reset All is pressed. */
+  /** Restore the field cursor and display toggle when Reset All is pressed. */
   public reset(): void {
     this.showCrosshairProperty.reset();
+    this.cursorPixelProperty.reset();
   }
 }

@@ -55,13 +55,20 @@ const LABEL_FONT = new PhetFont(VariableStarPhotometryConstants.FONT_SIZE.LABEL)
 const SMALL_FONT = new PhetFont(VariableStarPhotometryConstants.FONT_SIZE.SMALL);
 const HEADER_FONT = new PhetFont({ size: VariableStarPhotometryConstants.FONT_SIZE.HEADER, weight: "bold" });
 
-/** Field-pixel nudge per arrow-key press in the work area; Shift is the fine step. */
-const NUDGE_STEP_PX = 1;
-const NUDGE_FINE_STEP_PX = 0.25;
+/** Field-pixel nudge per arrow-key press in the work area; Shift is the fine step. Offsets are whole pixels. */
+const NUDGE_STEP_PX = 5;
+const NUDGE_FINE_STEP_PX = 1;
 
 const WORK_PANEL_MARGIN = 12;
 const WORK_PANEL_TITLE_HEIGHT = 26;
-const CONTROL_TABLE_W = 286;
+const CONTROL_TABLE_W = 344;
+/** Right edges of the table's first four columns; the last ends at CONTROL_TABLE_W. */
+const LABEL_COLUMN_RIGHT = 126;
+const SHOWN_COLUMN_RIGHT = 174;
+const ON_TOP_COLUMN_RIGHT = 228;
+const X_OFFSET_COLUMN_RIGHT = 286;
+const LABEL_LEFT = 6;
+const CELL_PADDING = 3;
 // Tall enough for a NumberPicker (value with arrows above and below).
 const CONTROL_ROW_H = 54;
 const CONTROL_HEADER_H = 24;
@@ -304,11 +311,12 @@ export class RegistrationScreenView extends ScreenView {
     // Control Panel
     // -----------------------------------------------------------------------
 
-    const makeColumnHeader = (label: TReadOnlyProperty<string>, centerX: number) =>
+    const makeColumnHeader = (label: TReadOnlyProperty<string>, left: number, right: number) =>
       new Text(label, {
         font: SMALL_FONT,
         fill: VariableStarPhotometryColors.mutedTextColorProperty,
-        centerX,
+        maxWidth: right - left - 2 * CELL_PADDING,
+        centerX: (left + right) / 2,
         centerY: CONTROL_HEADER_H / 2,
       });
 
@@ -331,20 +339,20 @@ export class RegistrationScreenView extends ScreenView {
         fill: VariableStarPhotometryColors.dividerColorProperty,
       });
 
-    const shownColumnX = 96;
-    const onTopColumnX = 144;
-    const xOffsetColumnX = 204;
-    const yOffsetColumnX = 258;
+    const shownColumnX = (LABEL_COLUMN_RIGHT + SHOWN_COLUMN_RIGHT) / 2;
+    const onTopColumnX = (SHOWN_COLUMN_RIGHT + ON_TOP_COLUMN_RIGHT) / 2;
+    const xOffsetColumnX = (ON_TOP_COLUMN_RIGHT + X_OFFSET_COLUMN_RIGHT) / 2;
+    const yOffsetColumnX = (X_OFFSET_COLUMN_RIGHT + CONTROL_TABLE_W) / 2;
 
     const tableHeader = new Node({
       children: [
         new Rectangle(0, 0, CONTROL_TABLE_W, CONTROL_HEADER_H, {
           fill: VariableStarPhotometryColors.tableHeaderFillProperty,
         }),
-        makeColumnHeader(strings.shownStringProperty, shownColumnX),
-        makeColumnHeader(strings.onTopStringProperty, onTopColumnX),
-        makeColumnHeader(strings.xOffsetStringProperty, xOffsetColumnX),
-        makeColumnHeader(strings.yOffsetStringProperty, yOffsetColumnX),
+        makeColumnHeader(strings.shownStringProperty, LABEL_COLUMN_RIGHT, SHOWN_COLUMN_RIGHT),
+        makeColumnHeader(strings.onTopStringProperty, SHOWN_COLUMN_RIGHT, ON_TOP_COLUMN_RIGHT),
+        makeColumnHeader(strings.xOffsetStringProperty, ON_TOP_COLUMN_RIGHT, X_OFFSET_COLUMN_RIGHT),
+        makeColumnHeader(strings.yOffsetStringProperty, X_OFFSET_COLUMN_RIGHT, CONTROL_TABLE_W),
       ],
     });
 
@@ -362,8 +370,8 @@ export class RegistrationScreenView extends ScreenView {
       const labelNode = new Text(label, {
         font: LABEL_FONT,
         fill: VariableStarPhotometryColors.panelTextColorProperty,
-        maxWidth: 82,
-        left: 6,
+        maxWidth: LABEL_COLUMN_RIGHT - LABEL_LEFT - CELL_PADDING,
+        left: LABEL_LEFT,
         centerY: CONTROL_ROW_H / 2,
       });
 
@@ -484,10 +492,10 @@ export class RegistrationScreenView extends ScreenView {
         row1,
         row2,
         row3,
-        createDivider(82),
-        createDivider(120),
-        createDivider(170),
-        createDivider(232),
+        createDivider(LABEL_COLUMN_RIGHT),
+        createDivider(SHOWN_COLUMN_RIGHT),
+        createDivider(ON_TOP_COLUMN_RIGHT),
+        createDivider(X_OFFSET_COLUMN_RIGHT),
         tableFrame,
         onTopRadioGroup,
       ],

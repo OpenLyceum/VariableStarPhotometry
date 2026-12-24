@@ -140,19 +140,17 @@ describe("Screen models (no dispose(): create/drop)", () => {
   }
 });
 
-// BlinkComparatorScreenView rebuilds observation/queue rows on selection and queue
-// changes. Rows include Text(inQueueMarkerStringProperty); Node.dispose() alone left
-// those Text nodes linked to the sim-lifetime string Property (pointer-fuzz climb).
-describe("BlinkComparatorScreenView row rebuilds", () => {
+// BlinkComparatorScreenView keeps its observation/queue rows and updates them in place.
+// Rows include Text(inQueueMarkerStringProperty), so recreating them on each selection or
+// queue change without a full teardown would pile up listeners on that string Property.
+describe("BlinkComparatorScreenView row updates", () => {
   it("selection/queue churn leaves no listeners on inQueueMarkerStringProperty", async () => {
     const preferences = new VariableStarPhotometryPreferencesModel();
     const model = new BlinkComparatorModel();
-    // ScreenView is long-lived; we only assert that rebuilds do not accumulate listeners.
+    // ScreenView is long-lived; we only assert that row updates do not accumulate listeners.
     new BlinkComparatorScreenView(model, preferences);
 
-    // Warm up so the visible in-queue checkmark count is stable before sampling.
-    // Growing the queue during the assertion would add live Text(marker) nodes and
-    // look like a leak even with correct disposeSubtree teardown.
+    // Warm up so the queue has several entries to step through.
     for (let i = 0; i < 10; i++) {
       model.selectedObsIndexProperty.value = i;
       model.addSelectedToQueue();

@@ -13,14 +13,8 @@
  * └────────────────────────────────┴────────────────────────────┘
  *                                                    [Reset All]
  */
-import {
-  DerivedProperty,
-  Multilink,
-  PatternStringProperty,
-  type ReadOnlyProperty,
-  type TReadOnlyProperty,
-} from "scenerystack/axon";
-import { roundSymmetric, toFixed } from "scenerystack/dot";
+import { DerivedProperty, Multilink, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { Bounds2, toFixed } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
@@ -31,26 +25,40 @@ import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, HSlider, Panel, RectangularPushButton, TextPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
 import { Utterance } from "scenerystack/utterance-queue";
+import { fieldPixelAt } from "../../common/model/fieldPixel.js";
 import { OBSERVATIONS } from "../../common/model/StarFieldData.js";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "../../common/VariableStarPhotometryButtonOptions.js";
 import { FieldGridNode } from "../../common/view/FieldGridNode.js";
+import { PixelReadoutNode } from "../../common/view/PixelReadoutNode.js";
 import { StarFieldNode } from "../../common/view/StarFieldNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { VariableStarPhotometryPreferencesModel } from "../../preferences/VariableStarPhotometryPreferencesModel.js";
 import VariableStarPhotometryColors from "../../VariableStarPhotometryColors.js";
 import VariableStarPhotometryConstants from "../../VariableStarPhotometryConstants.js";
-import { BLINK_INTERVAL_RANGE, type BlinkComparatorModel } from "../model/BlinkComparatorModel.js";
+import {
+  BLINK_INTERVAL_RANGE,
+  type BlinkComparatorModel,
+  VISIBLE_OBSERVATION_ROWS,
+} from "../model/BlinkComparatorModel.js";
+import { EPOCH_ROW_HEIGHT, EPOCH_ROW_WIDTH, EpochRowNode } from "./EpochRowNode.js";
 
 const FIELD_W = VariableStarPhotometryConstants.FIELD.WIDTH;
 const FIELD_H = VariableStarPhotometryConstants.FIELD.HEIGHT;
 const FIELD_SCALE = 1.25;
-const OBS_LIST_VISIBLE_ROWS = 13;
 const QUEUE_LIST_VISIBLE_ROWS = 10;
-const TABLE_ROW_HEIGHT = 22;
-const TABLE_WIDTH = 118;
+
+/** Widest text that keeps both panels inside the layout in every locale (px). */
+const READOUT_MAX_WIDTH = 270;
+const CHECKBOX_LABEL_MAX_WIDTH = 170;
+const BUTTON_LABEL_MAX_WIDTH = 140;
+const PANEL_TITLE_MAX_WIDTH = 440;
+const RATE_LABEL_MAX_WIDTH = 90;
+
+/** Hold a scroll button to keep scrolling through the 113 observations. */
+const SCROLL_ON_HOLD_OPTIONS = { fireOnHold: true, fireOnHoldDelay: 400, fireOnHoldInterval: 60 } as const;
 
 const LABEL_FONT = new PhetFont(VariableStarPhotometryConstants.FONT_SIZE.LABEL);
 const HEADER_FONT = new PhetFont({ size: VariableStarPhotometryConstants.FONT_SIZE.HEADER, weight: "bold" });
@@ -59,12 +67,17 @@ const SMALL_FONT = new PhetFont(VariableStarPhotometryConstants.FONT_SIZE.SMALL)
 function makeTableHeader(width: number, epochLabelProperty: TReadOnlyProperty<string>): Node {
   return new Node({
     children: [
-      new Rectangle(0, 0, width, TABLE_ROW_HEIGHT, {
+      new Rectangle(0, 0, width, EPOCH_ROW_HEIGHT, {
         fill: VariableStarPhotometryColors.tableHeaderFillProperty,
         stroke: VariableStarPhotometryColors.controlPanelStrokeProperty,
         lineWidth: 1,
       }),
-      new Text(epochLabelProperty, { font: LABEL_FONT, left: 8, centerY: TABLE_ROW_HEIGHT / 2 }),
+      new Text(epochLabelProperty, {
+        font: LABEL_FONT,
+        maxWidth: width - 16,
+        left: 8,
+        centerY: EPOCH_ROW_HEIGHT / 2,
+      }),
     ],
   });
 }
@@ -112,14 +125,6 @@ export class BlinkComparatorScreenView extends ScreenView {
       model.blinkQueue.lengthProperty.unlink(queueLengthListener);
     });
 
-    // Localized "{{value}} days" label for a given observation index.
-    const makeEpochDaysProperty = (obsIndex: number): ReadOnlyProperty<string> => {
-      const obs = OBSERVATIONS[obsIndex];
-      return obs
-        ? new PatternStringProperty(unitStrings.daysPatternStringProperty, { value: toFixed(obs.epoch, 4) })
-        : strings.noEpochStringProperty;
-    };
-
     // -----------------------------------------------------------------------
     // Star field + crosshair overlay
     // -----------------------------------------------------------------------
@@ -151,23 +156,10 @@ export class BlinkComparatorScreenView extends ScreenView {
     const crosshair = new Node({ children: [crosshairH, crosshairV], pickable: false, visible: false });
 
     // Coordinate readout near the crosshair (matching Flash's xField/yField).
-    const crosshairCoordText = new Text("", {
-      font: new PhetFont({ size: 10, family: "monospace" }),
-      fill: VariableStarPhotometryColors.crosshairColorProperty,
-      pickable: false,
-    });
-    const crosshairCoordBg = new Rectangle(0, 0, 1, 1, {
-      fill: VariableStarPhotometryColors.controlPanelFillProperty,
-      stroke: VariableStarPhotometryColors.crosshairColorProperty,
-      lineWidth: 0.5,
-      cornerRadius: 2,
-      pickable: false,
-    });
-    const crosshairCoords = new Node({
-      children: [crosshairCoordBg, crosshairCoordText],
-      pickable: false,
-      visible: false,
-    });
+    const crosshairCoords = new PixelReadoutNode(
+      VariableStarPhotometryColors.crosshairColorProperty,
+      VariableStarPhotometryColors.crosshairColorProperty,
+    );
 
     // Transparent hit target on top of the field that reports mouse position.
     const hitArea = new Rectangle(0, 0, FIELD_W, FIELD_H, { fill: "transparent" });
@@ -194,27 +186,17 @@ export class BlinkComparatorScreenView extends ScreenView {
         crosshairH.y = point.y;
         crosshairV.x = point.x;
 
-        // Update coordinate readout (clamped to field bounds like Flash).
-        const px = Math.max(0, Math.min(FIELD_W - 1, roundSymmetric(point.x)));
-        const py = Math.max(0, Math.min(FIELD_H - 1, roundSymmetric(point.y)));
-        crosshairCoordText.string = `${px}, ${py}`;
-        crosshairCoordBg.setRect(0, 0, crosshairCoordText.width + 6, crosshairCoordText.height + 4);
-        crosshairCoordText.x = 3;
-        crosshairCoordText.y = 2;
-        // Position to the right of the cursor, or left if too close to the edge.
-        if (point.x + 15 + crosshairCoordBg.width < FIELD_W) {
-          crosshairCoords.x = point.x + 15;
-        } else {
-          crosshairCoords.x = point.x - 15 - crosshairCoordBg.width;
-        }
-        crosshairCoords.y = Math.max(
-          0,
-          Math.min(FIELD_H - crosshairCoordBg.height, point.y - crosshairCoordBg.height / 2),
-        );
+        const pixel = fieldPixelAt(point);
+        crosshairCoords.setReadout(`${pixel.x}, ${pixel.y}`);
+        crosshairCoords.placeBeside(point.x, point.y, FIELD_W, FIELD_H);
       },
     });
 
-    const fieldContainer = new Node({ children: [fieldClip, grid, frame, crosshair, crosshairCoords, hitArea] });
+    // Fixed bounds, so the crosshair and its readout never shift the layout.
+    const fieldContainer = new Node({
+      localBounds: new Bounds2(0, 0, FIELD_W, FIELD_H),
+      children: [fieldClip, grid, frame, crosshair, crosshairCoords, hitArea],
+    });
 
     fieldContainer.scale(FIELD_SCALE);
 
@@ -228,13 +210,14 @@ export class BlinkComparatorScreenView extends ScreenView {
     });
     const epochReadout = new Text(
       new PatternStringProperty(strings.epochOfFieldAboveStringProperty, { value: displayedEpochDaysProperty }),
-      { font: LABEL_FONT },
+      { font: LABEL_FONT, maxWidth: READOUT_MAX_WIDTH },
     );
 
     const crosshairCheckbox = new Checkbox(
       model.showCrosshairProperty,
       new Text(strings.showCrosshairsStringProperty, {
         font: LABEL_FONT,
+        maxWidth: CHECKBOX_LABEL_MAX_WIDTH,
         fill: VariableStarPhotometryColors.panelTextColorProperty,
       }),
       {
@@ -246,15 +229,20 @@ export class BlinkComparatorScreenView extends ScreenView {
     );
 
     const fieldFooter = new HBox({
-      spacing: 120,
+      justify: "spaceBetween",
       align: "center",
+      layoutOptions: { stretch: true },
       children: [epochReadout, crosshairCheckbox],
     });
 
     const leftColumn = new VBox({
       spacing: 8,
       align: "left",
-      children: [new Text(strings.titleStringProperty, { font: HEADER_FONT }), fieldContainer, fieldFooter],
+      children: [
+        new Text(strings.titleStringProperty, { font: HEADER_FONT, maxWidth: PANEL_TITLE_MAX_WIDTH }),
+        fieldContainer,
+        fieldFooter,
+      ],
     });
 
     const leftPanel = new Panel(leftColumn, {
@@ -265,21 +253,14 @@ export class BlinkComparatorScreenView extends ScreenView {
       yMargin: VariableStarPhotometryConstants.LAYOUT.PANEL_Y_MARGIN,
     });
     leftPanel.left = VariableStarPhotometryConstants.LAYOUT.SCREEN_MARGIN;
-    leftPanel.centerY = this.layoutBounds.centerY;
     this.addChild(leftPanel);
 
     // -----------------------------------------------------------------------
     // Blinking queue controls
     // -----------------------------------------------------------------------
-    const observationRows = new VBox({ spacing: 0, align: "left" });
-    let observationFirstIndex = 0;
-
-    // Per-row epoch labels are disposed and rebuilt with their rows.
-    const observationRowProps: ReadOnlyProperty<string>[] = [];
-    const queueRowProps: ReadOnlyProperty<string>[] = [];
-
     const addButton = new TextPushButton(strings.addToQueueStringProperty, {
       font: LABEL_FONT,
+      maxTextWidth: BUTTON_LABEL_MAX_WIDTH,
       baseColor: VariableStarPhotometryColors.buttonAddColorProperty,
       accessibleName: strings.addToQueueStringProperty,
       accessibleHelpText: a11yControls.addToQueueHelpTextStringProperty,
@@ -296,6 +277,7 @@ export class BlinkComparatorScreenView extends ScreenView {
 
     const removeButton = new TextPushButton(strings.removeFromQueueStringProperty, {
       font: LABEL_FONT,
+      maxTextWidth: BUTTON_LABEL_MAX_WIDTH,
       baseColor: VariableStarPhotometryColors.buttonNeutralColorProperty,
       accessibleName: strings.removeFromQueueStringProperty,
       accessibleHelpText: a11yControls.removeFromQueueHelpTextStringProperty,
@@ -311,99 +293,45 @@ export class BlinkComparatorScreenView extends ScreenView {
       },
     });
 
-    const makeObservationRow = (obsIndex: number, isSelected: boolean): Node => {
-      const isInQueue = model.blinkQueue.includes(obsIndex);
-      const rowBackground = new Rectangle(0, 0, TABLE_WIDTH, TABLE_ROW_HEIGHT, {
-        fill: isSelected
-          ? VariableStarPhotometryColors.selectionFillProperty
-          : VariableStarPhotometryColors.tableRowFillProperty,
-        stroke: VariableStarPhotometryColors.tableStrokeProperty,
-        lineWidth: 1,
-      });
-      const epochProp = makeEpochDaysProperty(obsIndex);
-      observationRowProps.push(epochProp);
-      const rowChildren: Node[] = [rowBackground];
-      // Show a checkmark indicator for observations already in the queue.
-      if (isInQueue) {
-        rowChildren.push(
-          new Text(strings.inQueueMarkerStringProperty, {
+    const observationRows = new VBox({
+      spacing: 0,
+      align: "left",
+      children: Array.from({ length: VISIBLE_OBSERVATION_ROWS }, (_, row) => {
+        const obsIndexProperty = new DerivedProperty([model.firstVisibleObsIndexProperty], (first) => first + row);
+        return new EpochRowNode({
+          obsIndexProperty,
+          isSelectedProperty: new DerivedProperty(
+            [obsIndexProperty, model.selectedObsIndexProperty],
+            (obsIndex, selected) => obsIndex === selected,
+          ),
+          // A check mark flags observations already in the queue.
+          marker: new Text(strings.inQueueMarkerStringProperty, {
             font: LABEL_FONT,
             fill: VariableStarPhotometryColors.queueMarkerColorProperty,
             left: 2,
-            centerY: TABLE_ROW_HEIGHT / 2,
+            centerY: EPOCH_ROW_HEIGHT / 2,
           }),
-        );
-      }
-      rowChildren.push(
-        new Text(epochProp, {
-          font: LABEL_FONT,
-          fill: isSelected
-            ? VariableStarPhotometryColors.panelTextColorProperty
-            : VariableStarPhotometryColors.mutedTextColorProperty,
-          left: isInQueue ? 16 : 8,
-          centerY: TABLE_ROW_HEIGHT / 2,
-        }),
-      );
-      const rowName = new PatternStringProperty(a11yControls.observationPatternStringProperty, {
-        epoch: OBSERVATIONS[obsIndex] !== undefined ? toFixed(OBSERVATIONS[obsIndex].epoch, 4) : "",
-      });
-      observationRowProps.push(rowName);
-      const row = new Node({
-        cursor: "pointer",
-        children: rowChildren,
-        tagName: "button",
-        accessibleName: rowName,
-      });
-      const selectRow = () => {
-        model.selectedObsIndexProperty.value = obsIndex;
-      };
-      row.addInputListener({ down: selectRow, click: selectRow });
-      return row;
-    };
-
-    const rebuildObservationList = () => {
-      // disposeSubtree(): Node.dispose() leaves the row's Text / Rectangle children,
-      // and Text nodes stay linked to sim-lifetime string Properties (e.g. the
-      // in-queue marker) — the pointer-fuzz heap climb on this screen.
-      for (const child of observationRows.children.slice()) {
-        child.disposeSubtree();
-      }
-      for (const prop of observationRowProps) {
-        prop.dispose();
-      }
-      observationRowProps.length = 0;
-      const selected = model.selectedObsIndexProperty.value;
-      const maxFirst = Math.max(0, OBSERVATIONS.length - OBS_LIST_VISIBLE_ROWS);
-      observationFirstIndex = Math.max(0, Math.min(maxFirst, observationFirstIndex));
-      if (selected < observationFirstIndex) {
-        observationFirstIndex = selected;
-      } else if (selected >= observationFirstIndex + OBS_LIST_VISIBLE_ROWS) {
-        observationFirstIndex = selected - OBS_LIST_VISIBLE_ROWS + 1;
-      }
-
-      const rows: Node[] = [];
-      for (let i = 0; i < OBS_LIST_VISIBLE_ROWS; i++) {
-        const obsIndex = observationFirstIndex + i;
-        if (obsIndex >= OBSERVATIONS.length) {
-          break;
-        }
-        rows.push(makeObservationRow(obsIndex, obsIndex === selected));
-      }
-      observationRows.children = rows;
-    };
-
-    const scrollObservationList = (delta: number) => {
-      const maxFirst = Math.max(0, OBSERVATIONS.length - OBS_LIST_VISIBLE_ROWS);
-      observationFirstIndex = Math.max(0, Math.min(maxFirst, observationFirstIndex + delta));
-      rebuildObservationList();
-    };
+          markerVisibleProperty: new DerivedProperty([obsIndexProperty, model.blinkQueue.lengthProperty], (obsIndex) =>
+            model.blinkQueue.includes(obsIndex),
+          ),
+          epochLeft: 18,
+          epochFill: VariableStarPhotometryColors.mutedTextColorProperty,
+          stroke: VariableStarPhotometryColors.tableStrokeProperty,
+          namePatternProperty: a11yControls.observationPatternStringProperty,
+          select: () => {
+            model.selectedObsIndexProperty.value = obsIndexProperty.value;
+          },
+        });
+      }),
+    });
 
     const obsScrollUpButton = new RectangularPushButton({
       content: new Text(strings.scrollUpStringProperty, { font: SMALL_FONT }),
       baseColor: VariableStarPhotometryColors.tableHeaderFillProperty,
       xMargin: 3,
       yMargin: 2,
-      listener: () => scrollObservationList(-1),
+      listener: () => model.scrollObservations(-1),
+      ...SCROLL_ON_HOLD_OPTIONS,
       accessibleName: a11yControls.scrollUpStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
@@ -412,7 +340,8 @@ export class BlinkComparatorScreenView extends ScreenView {
       baseColor: VariableStarPhotometryColors.tableHeaderFillProperty,
       xMargin: 3,
       yMargin: 2,
-      listener: () => scrollObservationList(1),
+      listener: () => model.scrollObservations(1),
+      ...SCROLL_ON_HOLD_OPTIONS,
       accessibleName: a11yControls.scrollDownStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
@@ -424,80 +353,49 @@ export class BlinkComparatorScreenView extends ScreenView {
         new VBox({
           spacing: 0,
           align: "left",
-          children: [makeTableHeader(TABLE_WIDTH, strings.epochStringProperty), observationRows],
+          children: [makeTableHeader(EPOCH_ROW_WIDTH, strings.epochStringProperty), observationRows],
         }),
         new VBox({ spacing: 4, align: "center", children: [obsScrollUpButton, obsScrollDownButton] }),
       ],
     });
 
-    const queueRows = new VBox({ spacing: 0, align: "left" });
-
-    const makeQueueRow = (queueIndex: number): Node => {
-      const obsIndex = model.blinkQueue[queueIndex];
-      const isSelected = queueIndex === model.queuePositionProperty.value && obsIndex !== undefined;
-      const rowBackground = new Rectangle(0, 0, TABLE_WIDTH, TABLE_ROW_HEIGHT, {
-        fill: isSelected
-          ? VariableStarPhotometryColors.selectionFillProperty
-          : VariableStarPhotometryColors.tableRowFillProperty,
-        stroke: VariableStarPhotometryColors.dividerColorProperty,
-        lineWidth: 1,
-      });
-      const children: Node[] = [rowBackground];
-      if (obsIndex !== undefined) {
-        const epochProp = makeEpochDaysProperty(obsIndex);
-        queueRowProps.push(epochProp);
-        children.push(
-          new Circle(4, {
-            fill: isSelected ? VariableStarPhotometryColors.queueMarkerColorProperty : null,
-            left: 12,
-            centerY: TABLE_ROW_HEIGHT / 2,
-          }),
-          new Text(epochProp, {
-            font: LABEL_FONT,
-            left: 28,
-            centerY: TABLE_ROW_HEIGHT / 2,
-          }),
+    const queueRows = new VBox({
+      spacing: 0,
+      align: "left",
+      children: Array.from({ length: QUEUE_LIST_VISIBLE_ROWS }, (_, row) => {
+        // The queue length changes with every add or remove, so it stands in for the contents.
+        const obsIndexProperty = new DerivedProperty(
+          [model.blinkQueue.lengthProperty],
+          () => model.blinkQueue[row] ?? null,
         );
-      }
-
-      const row = new Node({ cursor: obsIndex === undefined ? "default" : "pointer", children });
-      if (obsIndex !== undefined) {
-        const observation = OBSERVATIONS[obsIndex];
-        const rowName = new PatternStringProperty(a11yControls.queuedObservationPatternStringProperty, {
-          epoch: observation !== undefined ? toFixed(observation.epoch, 4) : "",
+        const isCurrentProperty = new DerivedProperty(
+          [obsIndexProperty, model.queuePositionProperty],
+          (obsIndex, position) => obsIndex !== null && position === row,
+        );
+        return new EpochRowNode({
+          obsIndexProperty,
+          isSelectedProperty: isCurrentProperty,
+          marker: new Circle(4, {
+            fill: VariableStarPhotometryColors.queueMarkerColorProperty,
+            left: 12,
+            centerY: EPOCH_ROW_HEIGHT / 2,
+          }),
+          markerVisibleProperty: isCurrentProperty,
+          epochLeft: 28,
+          epochFill: VariableStarPhotometryColors.panelTextColorProperty,
+          stroke: VariableStarPhotometryColors.dividerColorProperty,
+          namePatternProperty: a11yControls.queuedObservationPatternStringProperty,
+          select: () => {
+            model.queuePositionProperty.value = row;
+          },
         });
-        queueRowProps.push(rowName);
-        row.tagName = "button";
-        row.accessibleName = rowName;
-        const selectQueueRow = () => {
-          model.queuePositionProperty.value = queueIndex;
-        };
-        row.addInputListener({ down: selectQueueRow, click: selectQueueRow });
-      }
-      return row;
-    };
-
-    const rebuildQueueList = () => {
-      // Same as observationRows: disposeSubtree so epoch Text nodes release their
-      // string Properties instead of surviving on the parent Node alone.
-      for (const child of queueRows.children.slice()) {
-        child.disposeSubtree();
-      }
-      for (const prop of queueRowProps) {
-        prop.dispose();
-      }
-      queueRowProps.length = 0;
-      const rows: Node[] = [];
-      for (let i = 0; i < QUEUE_LIST_VISIBLE_ROWS; i++) {
-        rows.push(makeQueueRow(i));
-      }
-      queueRows.children = rows;
-    };
+      }),
+    });
 
     const queueTable = new VBox({
       spacing: 0,
       align: "left",
-      children: [makeTableHeader(TABLE_WIDTH, strings.epochStringProperty), queueRows],
+      children: [makeTableHeader(EPOCH_ROW_WIDTH, strings.epochStringProperty), queueRows],
     });
 
     const previousButton = new TextPushButton("<", {
@@ -514,6 +412,7 @@ export class BlinkComparatorScreenView extends ScreenView {
     });
     const blinkButton = new TextPushButton(strings.blinkStringProperty, {
       font: LABEL_FONT,
+      maxTextWidth: BUTTON_LABEL_MAX_WIDTH,
       baseColor: VariableStarPhotometryColors.buttonNeutralColorProperty,
       accessibleName: strings.blinkStringProperty,
       accessibleHelpText: a11yControls.blinkHelpTextStringProperty,
@@ -571,13 +470,19 @@ export class BlinkComparatorScreenView extends ScreenView {
         new VBox({
           spacing: 6,
           align: "left",
-          children: [new Text(strings.observationsListStringProperty, { font: LABEL_FONT }), observationTable],
+          children: [
+            new Text(strings.observationsListStringProperty, { font: LABEL_FONT, maxWidth: observationTable.width }),
+            observationTable,
+          ],
         }),
         transferControls,
         new VBox({
           spacing: 6,
           align: "left",
-          children: [new Text(strings.blinkingQueueStringProperty, { font: LABEL_FONT }), queueTable],
+          children: [
+            new Text(strings.blinkingQueueStringProperty, { font: LABEL_FONT, maxWidth: EPOCH_ROW_WIDTH }),
+            queueTable,
+          ],
         }),
       ],
     });
@@ -591,14 +496,17 @@ export class BlinkComparatorScreenView extends ScreenView {
     const rateRow = new HBox({
       spacing: 8,
       align: "center",
-      children: [new Text(strings.rateStringProperty, { font: LABEL_FONT }), blinkSpeedSlider],
+      children: [
+        new Text(strings.rateStringProperty, { font: LABEL_FONT, maxWidth: RATE_LABEL_MAX_WIDTH }),
+        blinkSpeedSlider,
+      ],
     });
 
     const controlContent = new VBox({
       spacing: 14,
       align: "left",
       children: [
-        new Text(strings.queueControlsStringProperty, { font: HEADER_FONT }),
+        new Text(strings.queueControlsStringProperty, { font: HEADER_FONT, maxWidth: PANEL_TITLE_MAX_WIDTH }),
         listRow,
         new HBox({ spacing: 38, align: "center", children: [new Node({ maxWidth: 150 }), navigationRow] }),
         new HBox({ spacing: 42, align: "center", children: [new Node({ maxWidth: 150 }), rateRow] }),
@@ -613,21 +521,13 @@ export class BlinkComparatorScreenView extends ScreenView {
       yMargin: VariableStarPhotometryConstants.LAYOUT.PANEL_Y_MARGIN,
     });
     controlPanel.left = leftPanel.right + 8;
-    controlPanel.top = leftPanel.top;
     this.addChild(controlPanel);
 
-    model.selectedObsIndexProperty.link(() => rebuildObservationList());
-    model.blinkQueue.lengthProperty.link(() => {
-      rebuildObservationList();
-      rebuildQueueList();
-    });
-    model.queuePositionProperty.link(rebuildQueueList);
-
     // -----------------------------------------------------------------------
-    // Keyboard: space toggles blinking
+    // Keyboard: B toggles blinking. Not Space, which also presses the focused control.
     // -----------------------------------------------------------------------
     KeyboardListener.createGlobal(this, {
-      keys: ["space"] as const,
+      keys: ["b"] as const,
       fire: () => {
         model.isBlinkingProperty.value = !model.isBlinkingProperty.value;
       },
@@ -644,6 +544,16 @@ export class BlinkComparatorScreenView extends ScreenView {
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
     });
     this.addChild(resetAllButton);
+
+    // Keep the taller queue panel inside the layout and above Reset All.
+    controlPanel.maxWidth =
+      this.layoutBounds.maxX - VariableStarPhotometryConstants.LAYOUT.RESET_BUTTON_MARGIN - controlPanel.left;
+    controlPanel.centerY = this.layoutBounds.centerY;
+    controlPanel.bottom = Math.min(
+      controlPanel.bottom,
+      resetAllButton.top - VariableStarPhotometryConstants.LAYOUT.PANEL_SPACING,
+    );
+    leftPanel.top = controlPanel.top;
 
     // -----------------------------------------------------------------------
     // Accessibility: keyboard / reading traversal order. ScreenView throws if

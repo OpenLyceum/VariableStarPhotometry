@@ -30,6 +30,7 @@ import { OBSERVATIONS } from "../../common/model/StarFieldData.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/VariableStarPhotometryButtonOptions.js";
 import { ApertureNode } from "../../common/view/ApertureNode.js";
 import { FieldGridNode } from "../../common/view/FieldGridNode.js";
+import { PixelReadoutNode } from "../../common/view/PixelReadoutNode.js";
 import { StarFieldNode } from "../../common/view/StarFieldNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { VariableStarPhotometryPreferencesModel } from "../../preferences/VariableStarPhotometryPreferencesModel.js";
@@ -41,12 +42,16 @@ import {
   APERTURE_DIAMETER_RANGE,
   type PhotometryModel,
 } from "../model/PhotometryModel.js";
+import {
+  APERTURE_PREVIEW_FIELD_SIZE,
+  APERTURE_PREVIEW_SCALE,
+  APERTURE_PREVIEW_SIZE,
+  previewCropOrigin,
+  previewPixelAt,
+} from "./aperturePreviewGeometry.js";
 
 const FIELD_W = VariableStarPhotometryConstants.FIELD.WIDTH;
 const FIELD_H = VariableStarPhotometryConstants.FIELD.HEIGHT;
-const APERTURE_PREVIEW_SIZE = 170;
-const APERTURE_PREVIEW_FIELD_SIZE = 90;
-const APERTURE_PREVIEW_SCALE = APERTURE_PREVIEW_SIZE / APERTURE_PREVIEW_FIELD_SIZE;
 
 const LABEL_FONT = new PhetFont(VariableStarPhotometryConstants.FONT_SIZE.LABEL);
 const HEADER_FONT = new PhetFont({ size: VariableStarPhotometryConstants.FONT_SIZE.HEADER, weight: "bold" });
@@ -122,9 +127,7 @@ class AperturePreviewNode extends CanvasNode {
     context.fillStyle = VariableStarPhotometryColors.aperturePreviewBackgroundColorProperty.value.toCSS();
     context.fillRect(0, 0, APERTURE_PREVIEW_SIZE, APERTURE_PREVIEW_SIZE);
 
-    const half = APERTURE_PREVIEW_FIELD_SIZE / 2;
-    const cropLeft = roundSymmetric(this.apertureCenter.x - half);
-    const cropTop = roundSymmetric(this.apertureCenter.y - half);
+    const { x: cropLeft, y: cropTop } = previewCropOrigin(this.apertureCenter);
     const sx = Math.max(0, cropLeft);
     const sy = Math.max(0, cropTop);
     const sx2 = Math.min(FIELD_W, cropLeft + APERTURE_PREVIEW_FIELD_SIZE);
@@ -257,6 +260,9 @@ export class PhotometryScreenView extends ScreenView {
       color: VariableStarPhotometryColors.panelTextColorProperty,
       incrementFunction: (v) => v + 1,
       decrementFunction: (v) => v - 1,
+      // Observations are numbered from 1, as in the spoken text; the index starts at 0.
+      formatValue: (index) => String(index + 1),
+      pdomMapPDOMValue: (index) => index + 1,
       accessibleName: a11yControls.epochPickerStringProperty,
       accessibleHelpText: a11yControls.epochPickerHelpTextStringProperty,
     });
@@ -428,23 +434,10 @@ export class PhotometryScreenView extends ScreenView {
       });
 
       // Pixel hover tooltip (matching Flash's PixelInfo overlay).
-      const hoverTooltipText = new Text("", {
-        font: new PhetFont({ size: 10, family: "monospace" }),
-        fill: VariableStarPhotometryColors.panelTextColorProperty,
-        pickable: false,
-      });
-      const hoverTooltipBg = new Rectangle(0, 0, 1, 1, {
-        fill: VariableStarPhotometryColors.controlPanelFillProperty,
-        stroke: VariableStarPhotometryColors.controlPanelStrokeProperty,
-        lineWidth: 0.5,
-        cornerRadius: 2,
-        pickable: false,
-      });
-      const hoverTooltip = new Node({
-        children: [hoverTooltipBg, hoverTooltipText],
-        pickable: false,
-        visible: false,
-      });
+      const hoverTooltip = new PixelReadoutNode(
+        VariableStarPhotometryColors.panelTextColorProperty,
+        VariableStarPhotometryColors.controlPanelStrokeProperty,
+      );
 
       // Transparent hit area for hover detection.
       const previewHitArea = new Rectangle(0, 0, APERTURE_PREVIEW_SIZE, APERTURE_PREVIEW_SIZE, {
@@ -461,25 +454,15 @@ export class PhotometryScreenView extends ScreenView {
         },
         move: (event: SceneryEvent) => {
           const local = previewHitArea.globalToLocalPoint(event.pointer.point);
-          // Convert preview coordinates back to field coordinates.
-          const fieldX = roundSymmetric(
-            local.x / APERTURE_PREVIEW_SCALE + centerProperty.value.x - APERTURE_PREVIEW_FIELD_SIZE / 2,
-          );
-          const fieldY = roundSymmetric(
-            local.y / APERTURE_PREVIEW_SCALE + centerProperty.value.y - APERTURE_PREVIEW_FIELD_SIZE / 2,
-          );
+          const { x: fieldX, y: fieldY } = previewPixelAt(local, centerProperty.value);
 
           if (fieldX >= 0 && fieldX < FIELD_W && fieldY >= 0 && fieldY < FIELD_H) {
             const counts = FIELD.getPixelValue(model.epochIndexProperty.value, fieldX, fieldY);
-            hoverTooltipText.string = `(${fieldX}, ${fieldY})  ${toFixed(counts, 0)}`;
-            hoverTooltipBg.setRect(0, 0, hoverTooltipText.width + 6, hoverTooltipText.height + 4);
-            hoverTooltipText.x = 3;
-            hoverTooltipText.y = 2;
+            hoverTooltip.setReadout(`(${fieldX}, ${fieldY})  ${toFixed(counts, 0)}`);
             // Position above the cursor, or below if too close to the top.
-            const tooltipY =
-              local.y - hoverTooltipBg.height - 4 >= 0 ? local.y - hoverTooltipBg.height - 4 : local.y + 4;
-            hoverTooltip.x = Math.min(APERTURE_PREVIEW_SIZE - hoverTooltipBg.width, local.x + 8);
-            hoverTooltip.y = tooltipY;
+            const tooltipY = local.y - hoverTooltip.height - 4;
+            hoverTooltip.x = Math.min(APERTURE_PREVIEW_SIZE - hoverTooltip.width, local.x + 8);
+            hoverTooltip.y = tooltipY >= 0 ? tooltipY : local.y + 4;
           }
         },
       });

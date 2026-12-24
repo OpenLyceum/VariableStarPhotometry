@@ -18,10 +18,12 @@ src/common/model/
   LightCurveLibrary.ts               getPulsatingMagnitude, getEclipsingMagnitude
   CCDField.ts                        singleton render + getPhotometry + cache
   AperturePhotometry.ts              measureAperture, differentialMagnitude
+  fieldPixel.ts                      field position → covering CCD pixel (floor)
   PDMCalculator.ts                   NAAP interleaved PDM (PDM_NB=5, PDM_NC=2, PDM_M=10)
 
 src/common/view/
   StarFieldNode.ts                   CanvasNode + offscreen buffer
+  PixelReadoutNode.ts                boxed pixel readout beside the pointer
   ApertureNode.ts                    DragListener + KeyboardDragListener + identity MVT
   FieldGridNode.ts                   optional grid overlay
   VariableStarPhotometryKeyboardHelpContent.ts
@@ -50,7 +52,7 @@ Data flows Model → View via AXON `Property` / `DerivedProperty` / `Multilink`.
 3. **Airy disc PSF + chunked noise shuffle** — not Gaussian PSF or per-render random noise.
 4. **Blink via `step(dt)`** — accumulates time; may advance multiple frames after long pauses; requires
    queue length ≥ 2.
-5. **PDM synchronous on main thread** — ~113 × 400 evaluations; acceptable cost.
+5. **PDM synchronous on main thread** — ~113 × 2500 evaluations on the full range (about 10 ms); acceptable cost.
 6. **Registration preference sync** — bidirectional links on invert/grid with `VariableStarPhotometryPreferencesModel`.
 7. **Query params seed screen models** — preferences hold grid/invert only; other params initialize models
    at construction.
@@ -79,7 +81,8 @@ Slider-backed aperture geometry; `epochIndexProperty`; two `Vector2Property` cen
 
 `AnalyzerScreenView` composes four screen-lifetime components:
 
-- `AnalyzerStarSelectionNode` owns the CCD field, selection markers, crosshair,
+- `AnalyzerStarSelectionNode` owns the CCD field, selection markers, the
+  pointer/keyboard field cursor (star order in `starNavigation.ts`),
   legend, and clear/crosshair controls. Fixed field bounds prevent marker and
   crosshair movement from shifting the selection surface.
 - `AnalyzerObservationsNode` owns the light-curve scatter plot, adaptive axes,
@@ -92,7 +95,7 @@ Slider-backed aperture geometry; `epochIndexProperty`; two `Vector2Property` cen
 - `AnalyzerPeriodSearchNode` owns the PDM curve, period marker, pointer selection,
   rubber-band zoom, best-period readout, and zoom controls. Plot dragging is
   pointer-only because keyboard period selection and zoom are owned by the
-  period `NumberPicker` and zoom controls.
+  trial-period `NumberControl` and zoom controls.
 
 An `HBox` aligns the field and observations at the top; a `VBox` places PDM below
 both and relayouts when strings or readouts resize. The best-period readout groups
@@ -100,7 +103,7 @@ with the PDM heading, and the selection hint wraps at the CCD field width.
 `ANALYZER` in the root constants file owns chart sizes and section spacing.
 Each section defines its own `pdomOrder`, including both difference-tool bars;
 Reset All remains last. Reset All resets scientific state in the model and the
-crosshair/difference-tool toggles in their owning components.
+field cursor, crosshair toggle and difference tool in their owning components.
 
 ## Shared UI wiring
 
@@ -113,11 +116,10 @@ crosshair/difference-tool toggles in their owning components.
 
 Screen-lifetime architecture. The analyzer components use `isDisposable: false`,
 matching their owning `ScreenView`; model/preference subscriptions and view-only
-Properties remain alive for that screen. Dynamically replaced period-guide lines
-are still disposed when removed. In `BlinkComparatorScreenView`,
-`rebuildObservationList` and `rebuildQueueList` tear down replaced rows with
-`disposeSubtree()` (not bare `dispose()`) so child `Text` nodes release their
-links to sim-lifetime string Properties.
+Properties remain alive for that screen. The period-guide lines
+share one `Path`. In `BlinkComparatorScreenView`, both lists create their rows
+(`EpochRowNode`) once and update them in place, so scrolling and blinking never
+drop keyboard focus.
 
 ## Testing
 
@@ -127,10 +129,13 @@ Unit suites (`npm test`):
 |---|---|
 | `tests/AperturePhotometry.test.ts` | Net flux and differential magnitude |
 | `tests/PDMCalculator.test.ts` | NAAP interleaved `θ` scan (`5 × 2` bins) and best period |
+| `tests/AnalyzerModel.test.ts` | Star selection, best period of all five variables, zoom history |
+| `tests/BlinkComparatorModel.test.ts` | List scrolling, queue, blink timing, reset |
+| `tests/viewGeometry.test.ts` | Pixel readouts, period guide lines, star-to-star cursor order |
 | `tests/PhotometryModel.test.ts` | Aperture geometry, epoch selection and reset |
 | `tests/RegistrationModel.test.ts` | Fixed epochs, pointing-error offsets, nudging and preference sync |
 | `tests/chartRescale.test.ts` | Adaptive Analyzer chart axis rescaling |
-| `tests/memory-leak.test.ts` | Dispose regression, including `BlinkComparatorScreenView` row rebuilds |
+| `tests/memory-leak.test.ts` | Dispose regression, including `BlinkComparatorScreenView` row updates |
 
 ## Known gaps
 

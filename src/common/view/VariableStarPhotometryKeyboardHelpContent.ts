@@ -8,9 +8,11 @@
  * registers for "upDown"; no second listener is added.
  */
 
-import { HotkeyData } from "scenerystack/scenery";
+import type { TReadOnlyProperty } from "scenerystack/axon";
+import { HotkeyData, type Node } from "scenerystack/scenery";
 import {
   BasicActionsKeyboardHelpSection,
+  KeyboardHelpIconFactory,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   MoveDraggableItemsKeyboardHelpSection,
@@ -44,6 +46,25 @@ const createDifferenceToolSection = (): KeyboardHelpSection => {
   ]);
 };
 
+// Rows match the star-field listeners in AnalyzerStarSelectionNode.
+const createStarSelectionSection = (): KeyboardHelpSection => {
+  const strings = StringManager.getInstance().getAnalyzerViewStrings();
+  const row = (label: TReadOnlyProperty<string>, icon: Node) =>
+    KeyboardHelpSectionRow.labelWithIcon(label, icon, { labelInnerContent: label });
+  return new KeyboardHelpSection(strings.starSelectionControlsStringProperty, [
+    row(strings.moveCursorStringProperty, KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon()),
+    row(
+      strings.moveCursorSlowerStringProperty,
+      KeyboardHelpIconFactory.shiftPlusIcon(KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon()),
+    ),
+    row(
+      strings.jumpToStarStringProperty,
+      KeyboardHelpIconFactory.iconOrIcon(new TextKeyNode("N"), new TextKeyNode("P")),
+    ),
+    row(strings.selectStarStringProperty, KeyboardHelpIconFactory.spaceOrEnter()),
+  ]);
+};
+
 const createLeftSections = (screen: VariableStarPhotometryKeyboardHelpScreen) => {
   switch (screen) {
     case "registration":
@@ -53,7 +74,7 @@ const createLeftSections = (screen: VariableStarPhotometryKeyboardHelpScreen) =>
     case "blink":
       return [new SliderControlsKeyboardHelpSection()];
     case "analyzer":
-      return [new SliderControlsKeyboardHelpSection(), createDifferenceToolSection()];
+      return [createStarSelectionSection(), createDifferenceToolSection()];
   }
 };
 
@@ -68,9 +89,21 @@ const createRightSections = (screen: VariableStarPhotometryKeyboardHelpScreen) =
       ]);
       return [registrationActionsSection, new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })];
     }
-    case "photometry":
-    case "blink":
+    case "blink": {
+      const blinkStrings = StringManager.getInstance().getBlinkViewStrings();
+      const blinkSection = new KeyboardHelpSection(blinkStrings.queueControlsStringProperty, [
+        KeyboardHelpSectionRow.labelWithIcon(blinkStrings.toggleBlinkingStringProperty, new TextKeyNode("B"), {
+          labelInnerContent: blinkStrings.toggleBlinkingStringProperty,
+        }),
+      ]);
+      return [blinkSection, new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })];
+    }
     case "analyzer":
+      return [
+        new SliderControlsKeyboardHelpSection(),
+        new BasicActionsKeyboardHelpSection({ withCheckboxContent: true }),
+      ];
+    case "photometry":
       return [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })];
   }
 };

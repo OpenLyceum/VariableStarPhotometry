@@ -22,7 +22,10 @@ import VariableStarPhotometryNamespace from "../../VariableStarPhotometryNamespa
 /** Allowed range for blink interval in milliseconds. */
 export const BLINK_INTERVAL_RANGE = new Range(200, 2000);
 
-/** Range of selectable observation indices (0 … 108). */
+/** Number of rows shown at once in the scrolling observation list. */
+export const VISIBLE_OBSERVATION_ROWS = 13;
+
+/** Range of selectable observation indices (0 … 112). */
 const OBS_INDEX_RANGE = new Range(0, OBSERVATIONS.length - 1);
 
 /**
@@ -40,6 +43,9 @@ export class BlinkComparatorModel implements TModel {
 
   /** Observation index the student is currently browsing (candidate to add). */
   public readonly selectedObsIndexProperty: NumberProperty;
+
+  /** Observation index in the first visible row of the observation list. */
+  public readonly firstVisibleObsIndexProperty: NumberProperty;
 
   /** Blink interval in milliseconds. */
   public readonly blinkIntervalMsProperty: NumberProperty;
@@ -67,6 +73,21 @@ export class BlinkComparatorModel implements TModel {
     this.selectedObsIndexProperty = new NumberProperty(0, {
       numberType: "Integer",
       range: OBS_INDEX_RANGE,
+    });
+
+    this.firstVisibleObsIndexProperty = new NumberProperty(0, {
+      numberType: "Integer",
+      range: new Range(0, OBSERVATIONS.length - VISIBLE_OBSERVATION_ROWS),
+    });
+
+    // Bring a newly selected observation into view. Scrolling alone does not, so
+    // the list can move past the selected row.
+    this.selectedObsIndexProperty.link((selected) => {
+      const first = this.firstVisibleObsIndexProperty.value;
+      this.firstVisibleObsIndexProperty.value = Math.max(
+        selected - VISIBLE_OBSERVATION_ROWS + 1,
+        Math.min(selected, first),
+      );
     });
 
     this.blinkIntervalMsProperty = new NumberProperty(
@@ -98,6 +119,13 @@ export class BlinkComparatorModel implements TModel {
         this.queuePositionProperty.value = length - 1;
       }
     });
+  }
+
+  /** Scroll the observation list by `rows` (positive is later), without changing the selection. */
+  public scrollObservations(rows: number): void {
+    this.firstVisibleObsIndexProperty.value = this.firstVisibleObsIndexProperty.range.constrainValue(
+      this.firstVisibleObsIndexProperty.value + rows,
+    );
   }
 
   /** Add the currently-browsed observation to the queue (no duplicates). */
@@ -142,6 +170,7 @@ export class BlinkComparatorModel implements TModel {
     }
     this.queuePositionProperty.reset();
     this.selectedObsIndexProperty.reset();
+    this.firstVisibleObsIndexProperty.reset();
     this.blinkIntervalMsProperty.reset();
     this.isBlinkingProperty.reset();
     this.showCrosshairProperty.reset();

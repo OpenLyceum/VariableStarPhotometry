@@ -15,7 +15,7 @@ import {
 import { Dimension2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
-import { HBox, Line, Node, Text, VBox } from "scenerystack/scenery";
+import { HBox, Node, Path, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { AquaRadioButtonGroup, Checkbox } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -25,10 +25,16 @@ import { type AnalyzerModel, type LightCurveMode, PHASE_OFFSET_RANGE } from "../
 import { AnalyzerDifferenceToolNode } from "./AnalyzerDifferenceToolNode.js";
 import { HEADER_FONT, LABEL_FONT, SMALL_FONT, singleRowNumberControlLayout, TICK_FONT } from "./analyzerViewOptions.js";
 import { applyChartRescale, decimalsFor, tickSpacingForSpan } from "./chartRescale.js";
+import { periodGuideEpochs } from "./periodGuides.js";
+
+/** Smallest phase-offset change (days): a small part of even an RR Lyrae cycle. */
+const PHASE_OFFSET_STEP = 0.01;
 
 export class AnalyzerObservationsNode extends VBox {
   /** View-owned difference-tool visibility. */
   private readonly showDifferenceToolProperty: BooleanProperty;
+
+  private readonly differenceTool: AnalyzerDifferenceToolNode;
 
   public constructor(model: AnalyzerModel) {
     // These components share the non-disposable ScreenView lifetime.
@@ -78,10 +84,14 @@ export class AnalyzerObservationsNode extends VBox {
       radius: 2.5,
       fill: VariableStarPhotometryColors.scatterPointColorProperty,
     });
-    const periodMultipleLayer = new Node({ pickable: false });
+    const periodGuides = new Path(null, {
+      stroke: VariableStarPhotometryColors.periodMultipleColorProperty,
+      lineWidth: 1,
+      pickable: false,
+    });
     const obsPlotLayer = new Node({
       clipArea: Shape.rectangle(0, 0, OBS_W, OBS_H),
-      children: [periodMultipleLayer, scatter],
+      children: [periodGuides, scatter],
     });
 
     const deltaOverlay = new AnalyzerDifferenceToolNode(
@@ -96,42 +106,24 @@ export class AnalyzerObservationsNode extends VBox {
       center: new Vector2(OBS_W / 2, OBS_H / 2),
     });
 
-    const updatePeriodMultipleMarkers = () => {
-      const measurements = model.measurementsProperty.value;
-      const period = model.trialPeriodProperty.value;
-      const offset = model.phaseOffsetProperty.value;
-      const mode = model.lightCurveModeProperty.value;
-
-      if (measurements.length === 0 || mode !== "time" || !Number.isFinite(period) || period <= 0) {
-        const previous = periodMultipleLayer.getChildren();
-        periodMultipleLayer.children = [];
-        for (const child of previous) {
-          if (!child.isDisposed) {
-            child.dispose();
-          }
-        }
-        return;
-      }
-
-      const lines: Line[] = [];
-      const firstMultiple = Math.ceil((OBS_TIME_RANGE.min - offset) / period);
-      const lastMultiple = Math.floor((OBS_TIME_RANGE.max - offset) / period);
-      const multipleCount = lastMultiple - firstMultiple + 1;
-      const step = multipleCount > 40 ? Math.ceil(multipleCount / 40) : 1;
-      for (let multiple = firstMultiple; multiple <= lastMultiple; multiple += step) {
-        const epoch = offset + multiple * period;
+    const updatePeriodGuides = () => {
+      const showGuides = model.measurementsProperty.value.length > 0 && model.lightCurveModeProperty.value === "time";
+      const epochs = showGuides
+        ? periodGuideEpochs(
+            OBS_TIME_RANGE.min,
+            OBS_TIME_RANGE.max,
+            model.trialPeriodProperty.value,
+            model.phaseOffsetProperty.value,
+          )
+        : [];
+      const shape = new Shape();
+      for (const epoch of epochs) {
         const x = obsTransform.modelToViewX(epoch);
-        lines.push(
-          new Line(x, 0, x, OBS_H, { stroke: VariableStarPhotometryColors.periodMultipleColorProperty, lineWidth: 1 }),
-        );
+        shape.moveTo(x, 0).lineTo(x, OBS_H);
       }
-      const previous = periodMultipleLayer.getChildren();
-      periodMultipleLayer.children = lines;
-      for (const child of previous) {
-        if (!child.isDisposed) {
-          child.dispose();
-        }
-      }
+      periodGuides.shape = shape;
+      // Every multiple is drawn; thin lines keep a crowded set readable.
+      periodGuides.lineWidth = epochs.length > VariableStarPhotometryConstants.ANALYZER.CROWDED_GUIDE_COUNT ? 0.5 : 1;
     };
 
     const obsChart = new Node({
@@ -154,7 +146,7 @@ export class AnalyzerObservationsNode extends VBox {
       obsEmptyMsg.visible = measurements.length === 0;
       if (measurements.length === 0) {
         scatter.setDataSet([]);
-        updatePeriodMultipleMarkers();
+        updatePeriodGuides();
         deltaOverlay.update();
         return;
       }
@@ -221,7 +213,7 @@ export class AnalyzerObservationsNode extends VBox {
         );
       }
 
-      updatePeriodMultipleMarkers();
+      updatePeriodGuides();
       scatter.setDataSet(data);
       deltaOverlay.update();
     };
@@ -299,8 +291,9 @@ export class AnalyzerObservationsNode extends VBox {
         // its own white box) and this control sits directly on the dark screen
         // background, so its title needs the light textColorProperty fill.
         titleNodeOptions: { font: SMALL_FONT, fill: VariableStarPhotometryColors.textColorProperty },
-        numberDisplayOptions: { textOptions: { font: SMALL_FONT } },
-        sliderOptions: { trackSize: new Dimension2(120, 3) },
+        delta: PHASE_OFFSET_STEP,
+        numberDisplayOptions: { textOptions: { font: SMALL_FONT }, decimalPlaces: 2 },
+        sliderOptions: { trackSize: new Dimension2(120, 3), keyboardStep: 0.1, pageKeyboardStep: 1 },
         layoutFunction: singleRowNumberControlLayout,
         accessibleName: strings.phaseOffsetStringProperty,
         accessibleHelpText: a11yControls.phaseOffsetHelpTextStringProperty,
@@ -346,10 +339,12 @@ export class AnalyzerObservationsNode extends VBox {
     });
     this.pdomOrder = [modeRadioGroup, phaseOffsetControl, differenceToolCheckbox, deltaOverlay];
     this.showDifferenceToolProperty = showDifferenceToolProperty;
+    this.differenceTool = deltaOverlay;
   }
 
-  /** Restore the difference-tool display toggle when Reset All is pressed. */
+  /** Hide the difference tool and return its bars when Reset All is pressed. */
   public reset(): void {
     this.showDifferenceToolProperty.reset();
+    this.differenceTool.reset();
   }
 }

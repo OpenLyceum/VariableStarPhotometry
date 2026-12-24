@@ -28,7 +28,7 @@
       "appearanceOptions": "Options d'apparence",
       "makeTopTransparent": "rendre le champ du dessus transparent",
       "invertColors": "inverser les couleurs",
-      "tip": "Astuce : sélectionnez le champ d'étoiles 2 ou 3, puis faites glisser l'image pour un alignement grossier et utilisez les touches fléchées pour l'ajustement fin."
+      "tip": "Astuce : sélectionnez le champ d'étoiles 2 ou 3, puis faites glisser l'image ou utilisez les touches fléchées pour un alignement grossier. Maintenez Maj avec les touches fléchées pour vous déplacer d'un pixel à la fois."
     },
     "blink": {
       "title": "Comparateur clignotant",
@@ -41,6 +41,7 @@
       "observationsList": "liste des observations :",
       "blinkingQueue": "file de clignotement :",
       "blink": "clignoter",
+      "toggleBlinking": "Démarrer ou arrêter le clignotement",
       "fast": "rapide",
       "slow": "lent",
       "rate": "cadence :",
@@ -95,6 +96,11 @@
       "showDifferenceTool": "afficher l'outil de différence",
       "bestPeriodPattern": "meilleur : {{value}} j",
       "differenceToolControls": "Outil de différence",
+      "starSelectionControls": "Sélection des étoiles",
+      "moveCursor": "Déplacer le curseur du champ",
+      "moveCursorSlower": "Se déplacer d'un pixel à la fois",
+      "jumpToStar": "Aller à l'étoile suivante ou précédente",
+      "selectStar": "Sélectionner l'étoile sous le curseur",
       "moveDeltaBar": "Déplacer la barre delta vers le haut ou le bas",
       "moveDeltaBarDescription": "Une barre delta active, maintenez les flèches haut ou bas, ou W ou S, pour la déplacer.",
       "moveDeltaBarSlower": "Déplacer la barre delta plus lentement",
@@ -104,9 +110,9 @@
   "a11y": {
     "registration": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche une image CCD de référence d'un champ d'étoiles à côté d'une deuxième image prise à une époque différente.",
-        "controlArea": "Les commandes permettent de déplacer et de faire pivoter la deuxième image pour l'aligner sur la référence.",
-        "interactionHint": "Faites glisser l'image de comparaison pour aligner les motifs d'étoiles."
+        "playArea": "La zone de jeu affiche trois images CCD superposées du même champ d'étoiles, prises à des époques différentes. Le champ 1 est la référence fixe. Les champs 2 et 3 en sont décalés par de petites erreurs de pointage, et le champ 3 est masqué au départ.",
+        "controlArea": "Pour les champs d'étoiles 2 et 3, vous pouvez choisir si le champ est affiché, lequel est au-dessus, et ses décalages horizontal et vertical. Vous pouvez aussi rendre transparent le champ du dessus et inverser les couleurs. Un bouton Tout réinitialiser rétablit l'état de départ.",
+        "interactionHint": "Déplacez le champ du dessus avec les touches fléchées dans la zone de travail, en le faisant glisser ou avec les commandes de décalage, jusqu'à ce que ses étoiles coïncident avec celles du champ 1."
       },
       "currentDetailsPattern": "Le champ d'étoiles {{number}} est au-dessus, décalé de {{x}} pixels horizontalement et de {{y}} pixels verticalement.",
       "controls": {
@@ -116,8 +122,8 @@
         "xOffsetPattern": "Décalage horizontal du champ d'étoiles {{number}}",
         "yOffsetPattern": "Décalage vertical du champ d'étoiles {{number}}",
         "workArea": "Zone de travail",
-        "workAreaHelpText": "Faites glisser ou utilisez les touches fléchées pour aligner le champ du dessus ; maintenez Maj pour des pas fins.",
-        "switchOnTopHelpText": "Alterner le champ d'étoiles mobile placé au-dessus, ou appuyer sur J.",
+        "workAreaHelpText": "Faites glisser ou utilisez les touches fléchées pour aligner le champ du dessus ; maintenez Maj pour vous déplacer d'un pixel à la fois.",
+        "switchOnTopHelpText": "Alterner le champ d'étoiles mobile placé au-dessus et l'afficher, ou appuyer sur J.",
         "makeTopTransparentHelpText": "Rendre translucide le champ du dessus pour voir le champ de référence à travers."
       },
       "responses": {
@@ -128,9 +134,9 @@
     },
     "blinkComparator": {
       "screenSummary": {
-        "playArea": "La zone de jeu alterne entre deux images CCD recalées du même champ d'étoiles.",
-        "controlArea": "Réglez la vitesse de clignotement et sélectionnez la paire d'images à comparer.",
-        "interactionHint": "Observez les étoiles qui changent de luminosité entre les images."
+        "playArea": "La zone de jeu affiche une image CCD du champ d'étoiles à la fois. Pendant le clignotement, elle parcourt les observations de la file, de sorte que les étoiles variables semblent scintiller.",
+        "controlArea": "Sélectionnez une observation dans la liste déroulante et ajoutez-la à la file de clignotement, ou retirez l'observation actuelle. Démarrez ou arrêtez le clignotement, parcourez la file à la main, changez la vitesse et affichez ou masquez les réticules.",
+        "interactionHint": "Mettez en file des observations d'époques différentes, puis repérez les étoiles dont la luminosité change d'une image à l'autre."
       },
       "currentDetailsBlinkingPattern": "La file de clignotement contient {{count}} observations et clignote.",
       "currentDetailsPausedPattern": "La file de clignotement contient {{count}} observations et ne clignote pas.",
@@ -143,7 +149,7 @@
         "blinkSpeedHelpText": "Régler le délai entre les images clignotées, de rapide à lent.",
         "addToQueueHelpText": "Ajouter l'époque d'observation sélectionnée à la file de clignotement.",
         "removeFromQueueHelpText": "Retirer l'époque active de la file de clignotement.",
-        "blinkHelpText": "Démarrer ou arrêter l'alternance entre les observations en file ; appuyer sur Espace à tout moment.",
+        "blinkHelpText": "Démarrer ou arrêter l'alternance entre les observations en file ; appuyer sur B à tout moment.",
         "observationPattern": "Sélectionner l'observation à l'époque {{epoch}}",
         "queuedObservationPattern": "Aller à l'observation en file à l'époque {{epoch}}"
       },
@@ -155,9 +161,9 @@
     },
     "photometry": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche une image CCD avec des ouvertures circulaires placées sur des étoiles.",
-        "controlArea": "Définissez les tailles d'ouverture et d'anneau de ciel.",
-        "interactionHint": "Cliquez sur une étoile pour placer ou déplacer une ouverture."
+        "playArea": "La zone de jeu affiche une image CCD avec deux ouvertures mobiles. L'ouverture 1 est placée au départ sur une étoile variable et l'ouverture 2 sur une étoile de comparaison. Des panneaux indiquent les pixels et les comptes de chaque ouverture et de son anneau de ciel, ainsi que la différence de magnitude entre les deux étoiles.",
+        "controlArea": "Choisissez l'observation et réglez le diamètre d'ouverture ainsi que les rayons intérieur et extérieur de l'anneau de ciel. Vous pouvez aussi afficher ou masquer les étiquettes des ouvertures.",
+        "interactionHint": "Faites glisser chaque ouverture sur une étoile, ou déplacez-la avec les touches fléchées. Parcourez ensuite les observations et voyez comment la différence de magnitude change."
       },
       "currentDetailsMeasuredPattern": "L'observation {{epoch}} sur {{total}} est affichée. La différence de magnitude mesurée est {{delta}}.",
       "currentDetailsNoMeasurementPattern": "L'observation {{epoch}} sur {{total}} est affichée. Aucune différence de magnitude n'est encore disponible.",
@@ -177,14 +183,16 @@
     },
     "analyzer": {
       "screenSummary": {
-        "playArea": "La zone de jeu affiche une courbe de lumière : magnitude instrumentale en fonction de la date julienne.",
-        "controlArea": "Entrez la période d'essai et ajustez l'enroulement de phase.",
-        "interactionHint": "Entrez une période d'essai et observez comment les points de données s'alignent."
+        "playArea": "La zone de jeu affiche un champ d'étoiles, une courbe de lumière en magnitude différentielle et un graphique de recherche de période. La courbe et la recherche restent vides tant qu'une étoile variable et une étoile de comparaison ne sont pas sélectionnées.",
+        "controlArea": "Tracez la courbe de lumière en fonction du temps ou de la phase, réglez le décalage de phase et affichez un outil qui mesure les différences de magnitude. Réglez la période d'essai, zoomez sur la recherche de période ou alignez-vous sur la période de dispersion minimale.",
+        "interactionHint": "Sélectionnez d'abord une étoile variable, puis une étoile de comparaison dans le champ d'étoiles. Ajustez ensuite la période d'essai jusqu'à ce que le tracé en phase forme une courbe lisse."
       },
       "currentDetailsWithDataPattern": "La courbe de lumière compte {{count}} mesures. La période d'essai est de {{period}} jours.",
       "currentDetailsNoDataPattern": "Pas encore de courbe de lumière. Sélectionnez une étoile variable et une étoile de comparaison dans le champ d'étoiles.",
       "controls": {
         "lightCurveMode": "Mode de courbe de lumière",
+        "starField": "Champ d'étoiles",
+        "starFieldHelpText": "Déplacez le curseur avec les touches fléchées, en maintenant Maj pour avancer d'un pixel à la fois, ou appuyez sur N ou P pour aller à l'étoile suivante ou précédente. Appuyez sur Entrée ou Espace pour sélectionner l'étoile variable, puis de nouveau sur l'étoile de comparaison.",
         "lightCurveModeHelpText": "Basculer entre la magnitude différentielle en fonction de la date julienne ou de la phase repliée.",
         "trialPeriodHelpText": "Ajuster la période d'essai en jours pour replier la courbe de lumière et minimiser la dispersion PDM.",
         "phaseOffsetHelpText": "Décaler l'époque de phase nulle de la courbe de lumière repliée.",
@@ -195,6 +203,10 @@
       },
       "responses": {
         "modeTime": "Courbe de lumière passée en mode temps.",
+        "cursorPattern": "Curseur à la colonne {{x}}, ligne {{y}}.",
+        "cursorOnStarPattern": "Étoile {{number}} sur {{total}}, colonne {{x}}, ligne {{y}}.",
+        "variableSelectedPattern": "Étoile variable sélectionnée à la colonne {{x}}, ligne {{y}}. Sélectionnez maintenant une étoile de comparaison.",
+        "comparisonSelectedPattern": "Étoile de comparaison sélectionnée à la colonne {{x}}, ligne {{y}}. La courbe de lumière compte {{count}} mesures.",
         "modePhase": "Courbe de lumière passée en mode phase repliée.",
         "snappedToPeriodPattern": "Période d'essai alignée sur {{period}} jours.",
         "selectionCleared": "Sélections d'étoiles effacées."
@@ -204,6 +216,6 @@
   "preferences": {
     "title": "Simulation",
     "showGrid": "Afficher les lignes de grille",
-    "invertImages": "Inverser les images (ciel sombre)"
+    "invertImages": "Inverser les images (ciel clair)"
   }
 }

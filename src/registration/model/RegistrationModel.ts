@@ -69,6 +69,12 @@ export class RegistrationModel implements TModel {
       ...t("onTopIndexProperty"),
     });
 
+    // Show a field when it is put on top, so moving it is never invisible.
+    this.onTopIndexProperty.lazyLink((index) => {
+      const shownProperty = index === 2 ? this.shown2Property : this.shown3Property;
+      shownProperty.value = true;
+    });
+
     this.xOffset2Property = new NumberProperty(0, {
       numberType: "Integer",
       range: OFFSET_RANGE,
@@ -156,16 +162,16 @@ export class RegistrationModel implements TModel {
     /* no time-dependent state */
   }
 
+  /** Image inversion and the grid are sim-wide preferences, so a screen reset leaves both alone. */
   public reset(): void {
+    this.onTopIndexProperty.reset(); // first: putting a field on top also shows it
     this.shown2Property.reset();
     this.shown3Property.reset();
-    this.onTopIndexProperty.reset();
     this.xOffset2Property.reset();
     this.yOffset2Property.reset();
     this.xOffset3Property.reset();
     this.yOffset3Property.reset();
     this.topFieldTransparentProperty.reset();
-    this.invertColorsProperty.reset();
   }
 }
 
